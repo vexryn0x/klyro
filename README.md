@@ -107,16 +107,14 @@ production, run `pnpm build` from the repository root.
 
 ## Contributing
 
-Open a [GitHub issue](https://github.com/Kernel0x19/klyro/issues) to report a bug
-or propose a change. For circuit bugs, include the IC part numbers, pin
-connections, and expected and observed outputs. For K-map bugs, include the
-expression or truth table. In a pull request, describe how you verified the
-behavior you changed.
+Contributions to Klyro are welcome.
 
-Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and
-`pnpm --filter @klyro/web build --turbopack` before opening a pull request.
-See the [web test instructions](packages/web/README.md#development-scripts) for
-the Playwright checks.
+Read the [contributing guidelines](CONTRIBUTING.md) for
+development setup, coding standards, testing requirements,
+and the pull request process.
+
+- [Report a bug](https://github.com/vexryn0x/klyro/issues/new/choose)
+- [Browse open issues](https://github.com/vexryn0x/klyro/issues)
 
 ## License
 
