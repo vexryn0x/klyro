@@ -1,0 +1,56 @@
+name: Maintenance
+description: Propose refactoring, testing, or tooling improvements
+labels: ['maintenance']
+
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Refactoring
+        - Code cleanup
+        - Architecture
+        - Testing
+        - Dependencies
+        - Documentation
+        - CI/CD
+        - Developer experience
+    validations:
+      required: true
+
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: Explain the existing problem and its impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed changes
+    validations:
+      required: true
+
+  - type: textarea
+    id: affected-files
+    attributes:
+      label: Affected files or modules
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Existing functionality is preserved.
+        - [ ] Relevant tests pass.
+        - [ ] Documentation is updated.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Out of scope
