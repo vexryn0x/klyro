@@ -47,6 +47,10 @@
       "outputs": ["coverage/**"]
     },
     "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/eslint.config.mjs"
+      ],
       "outputs": []
     },
     "clean": {

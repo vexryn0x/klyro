@@ -9,13 +9,19 @@
     "test": "turbo run test",
     "test:e2e": "playwright test",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && eslint e2e playwright.config.ts eslint.config.mjs --max-warnings 0",
     "clean": "turbo run clean"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@next/eslint-plugin-next": "15.5.28",
     "@playwright/test": "1.62.1",
     "@types/node": "^26.6.6",
-    "turbo": "^2.0.0"
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "turbo": "^2.0.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1"
   },
   "engines": {
     "node": ">=20.0.0",
