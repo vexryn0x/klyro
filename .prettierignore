@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+dist/
+out/
+build/
+.turbo/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Generated files
+next-env.d.ts
+*.tsbuildinfo
+pnpm-lock.yaml
+
+# Local development
+.idea/
+.vscode/
+tmp/
+output/
+.env
+.env.*
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Static and generated assets
+packages/web/public/
+packages/web/lib/supabase/email-templates/

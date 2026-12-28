@@ -25,12 +25,15 @@ import {
   MAX_FSM_INPUTS,
   generateStateTable,
 } from '@/lib/fsm/stateTableGenerator'
-import { getTransitionChoices, matchFSMCondition, parseFSMCondition } from '@/lib/fsm/conditions'
+import {
+  getTransitionChoices,
+  matchFSMCondition,
+  parseFSMCondition,
+} from '@/lib/fsm/conditions'
 import { FSM_PRESETS } from '@/lib/fsm/fsmPresets'
 import { applySymmetricalLayout } from '@/lib/fsm/fsmLayout'
 
 interface FSMStoreState {
-
   states: FSMState[]
   transitions: FSMTransition[]
   inputs: string[]
@@ -129,7 +132,8 @@ export const useFSMStore = create<FSMStoreState>((set, get) => ({
   layoutRevision: 0,
 
   addState: (name, x, y) => {
-    const { states, transitions, inputs, outputs, machineType, encoding } = get()
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      get()
     const nextIdx = states.length
     const id = crypto.randomUUID()
     const newState: FSMState = {
@@ -141,35 +145,64 @@ export const useFSMStore = create<FSMStoreState>((set, get) => ({
       mooreOutputs: {},
     }
     const arranged = applySymmetricalLayout(states)
-    const onRing = states.every((state, index) => state.x === arranged[index]?.x && state.y === arranged[index]?.y)
-    const newStates = x === undefined && y === undefined && onRing
-      ? applySymmetricalLayout([...states, newState]) : [...states, newState]
-    const activeStateId = get().activeStateId ?? (newState.isInitial ? id : null)
+    const onRing = states.every(
+      (state, index) =>
+        state.x === arranged[index]?.x && state.y === arranged[index]?.y
+    )
+    const newStates =
+      x === undefined && y === undefined && onRing
+        ? applySymmetricalLayout([...states, newState])
+        : [...states, newState]
+    const activeStateId =
+      get().activeStateId ?? (newState.isInitial ? id : null)
     set({
       states: newStates,
       layoutRevision: get().layoutRevision + 1,
       activeStateId,
-      ...recomputeAll(newStates, transitions, inputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        newStates,
+        transitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
   updateState: (id, updates) => {
-    const { states, transitions, inputs, outputs, machineType, encoding } = get()
-    const newStates = states.map((s) => (s.id === id ? { ...s, ...updates } : s))
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      get()
+    const newStates = states.map((s) =>
+      s.id === id ? { ...s, ...updates } : s
+    )
     set({
       states: newStates,
-      ...recomputeAll(newStates, transitions, inputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        newStates,
+        transitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
-  moveState: (id, { x, y }) => set((store) => {
-    const state = store.states.find((item) => item.id === id)
-    if (!state || (state.x === x && state.y === y)) return store
-    return { states: store.states.map((item) => item.id === id ? { ...item, x, y } : item) }
-  }),
+  moveState: (id, { x, y }) =>
+    set((store) => {
+      const state = store.states.find((item) => item.id === id)
+      if (!state || (state.x === x && state.y === y)) return store
+      return {
+        states: store.states.map((item) =>
+          item.id === id ? { ...item, x, y } : item
+        ),
+      }
+    }),
 
   setInitialState: (id) => {
-    const { states, transitions, inputs, outputs, machineType, encoding } = get()
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      get()
     const newStates = states.map((s) => ({
       ...s,
       isInitial: s.id === id,
@@ -177,15 +210,28 @@ export const useFSMStore = create<FSMStoreState>((set, get) => ({
     set({
       states: newStates,
       activeStateId: id,
-      ...recomputeAll(newStates, transitions, inputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        newStates,
+        transitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
   removeState: (id) => get().removeElements([id], []),
 
   addTransition: (fromState, toState, condition = '1', mealyOutputs = {}) => {
-    const { states, transitions, inputs, outputs, machineType, encoding } = get()
-    if (!parseFSMCondition(condition, inputs) || !states.some((state) => state.id === fromState) || !states.some((state) => state.id === toState)) return
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      get()
+    if (
+      !parseFSMCondition(condition, inputs) ||
+      !states.some((state) => state.id === fromState) ||
+      !states.some((state) => state.id === toState)
+    )
+      return
     const id = crypto.randomUUID()
     const newTransition: FSMTransition = {
       id,
@@ -197,41 +243,93 @@ export const useFSMStore = create<FSMStoreState>((set, get) => ({
     const newTransitions = [...transitions, newTransition]
     set({
       transitions: newTransitions,
-      ...recomputeAll(states, newTransitions, inputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        states,
+        newTransitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
   updateTransition: (id, updates) => {
-    const { states, transitions, inputs, outputs, machineType, encoding } = get()
-    if (updates.condition !== undefined && !parseFSMCondition(updates.condition, inputs)) return
-    const newTransitions = transitions.map((t) => (t.id === id ? { ...t, ...updates } : t))
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      get()
+    if (
+      updates.condition !== undefined &&
+      !parseFSMCondition(updates.condition, inputs)
+    )
+      return
+    const newTransitions = transitions.map((t) =>
+      t.id === id ? { ...t, ...updates } : t
+    )
     set({
       transitions: newTransitions,
-      ...recomputeAll(states, newTransitions, inputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        states,
+        newTransitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
   removeTransition: (id) => get().removeElements([], [id]),
 
   removeElements: (stateIds, transitionIds) => {
-    const { states, transitions, inputs, outputs, machineType, encoding, activeStateId } = get()
+    const {
+      states,
+      transitions,
+      inputs,
+      outputs,
+      machineType,
+      encoding,
+      activeStateId,
+    } = get()
     const removedStates = new Set(stateIds)
     const removedTransitions = new Set(transitionIds)
-    const remainingStates = states.filter((state) => !removedStates.has(state.id))
-    const remainingTransitions = transitions.filter((transition) =>
-      !removedTransitions.has(transition.id) && !removedStates.has(transition.fromState) && !removedStates.has(transition.toState),
+    const remainingStates = states.filter(
+      (state) => !removedStates.has(state.id)
     )
-    if (remainingStates.length === states.length && remainingTransitions.length === transitions.length) return
+    const remainingTransitions = transitions.filter(
+      (transition) =>
+        !removedTransitions.has(transition.id) &&
+        !removedStates.has(transition.fromState) &&
+        !removedStates.has(transition.toState)
+    )
+    if (
+      remainingStates.length === states.length &&
+      remainingTransitions.length === transitions.length
+    )
+      return
 
-    const initial = remainingStates.find((state) => state.isInitial) ?? remainingStates[0]
-    const newStates = initial && !initial.isInitial
-      ? remainingStates.map((state) => state.id === initial.id ? { ...state, isInitial: true } : state)
-      : remainingStates
+    const initial =
+      remainingStates.find((state) => state.isInitial) ?? remainingStates[0]
+    const newStates =
+      initial && !initial.isInitial
+        ? remainingStates.map((state) =>
+            state.id === initial.id ? { ...state, isInitial: true } : state
+          )
+        : remainingStates
     set({
       states: newStates,
       transitions: remainingTransitions,
-      activeStateId: activeStateId && !removedStates.has(activeStateId) ? activeStateId : initial?.id ?? null,
-      ...recomputeAll(newStates, remainingTransitions, inputs, outputs, machineType, encoding),
+      activeStateId:
+        activeStateId && !removedStates.has(activeStateId)
+          ? activeStateId
+          : (initial?.id ?? null),
+      ...recomputeAll(
+        newStates,
+        remainingTransitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
@@ -247,56 +345,112 @@ export const useFSMStore = create<FSMStoreState>((set, get) => ({
     const { states, transitions, inputs, outputs, machineType } = get()
     set({
       encoding,
-      ...recomputeAll(states, transitions, inputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        states,
+        transitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
   addInput: (name) => {
     const upper = name.trim().toUpperCase()
-    if (!/^[A-Z][A-Z0-9_]*$/.test(upper) || /^(TRUE|FALSE|ALWAYS)$/.test(upper)) return 'Enter a valid input name.'
-    const { states, transitions, inputs, outputs, machineType, encoding, inputValues } = get()
-    if (inputs.some((input) => input.toUpperCase() === upper)) return 'That input already exists.'
-    if (inputs.length >= MAX_FSM_INPUTS) return `Use up to ${MAX_FSM_INPUTS} FSM inputs.`
+    if (!/^[A-Z][A-Z0-9_]*$/.test(upper) || /^(TRUE|FALSE|ALWAYS)$/.test(upper))
+      return 'Enter a valid input name.'
+    const {
+      states,
+      transitions,
+      inputs,
+      outputs,
+      machineType,
+      encoding,
+      inputValues,
+    } = get()
+    if (inputs.some((input) => input.toUpperCase() === upper))
+      return 'That input already exists.'
+    if (inputs.length >= MAX_FSM_INPUTS)
+      return `Use up to ${MAX_FSM_INPUTS} FSM inputs.`
     const newInputs = [...inputs, upper]
     const newInputValues = { ...inputValues, [upper]: 0 as 0 | 1 }
     set({
       inputs: newInputs,
       inputValues: newInputValues,
-      ...recomputeAll(states, transitions, newInputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        states,
+        transitions,
+        newInputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
     return null
   },
 
   removeInput: (name) => {
-    const { states, transitions, inputs, outputs, machineType, encoding, inputValues } = get()
+    const {
+      states,
+      transitions,
+      inputs,
+      outputs,
+      machineType,
+      encoding,
+      inputValues,
+    } = get()
     const newInputs = inputs.filter((i) => i !== name)
     const restInputValues = { ...inputValues }
     delete restInputValues[name]
     set({
       inputs: newInputs,
       inputValues: restInputValues,
-      ...recomputeAll(states, transitions, newInputs, outputs, machineType, encoding),
+      ...recomputeAll(
+        states,
+        transitions,
+        newInputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
   addOutput: (name) => {
     const upper = name.trim().toUpperCase()
     if (!upper) return
-    const { states, transitions, inputs, outputs, machineType, encoding } = get()
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      get()
     if (outputs.includes(upper)) return
     const newOutputs = [...outputs, upper]
     set({
       outputs: newOutputs,
-      ...recomputeAll(states, transitions, inputs, newOutputs, machineType, encoding),
+      ...recomputeAll(
+        states,
+        transitions,
+        inputs,
+        newOutputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
   removeOutput: (name) => {
-    const { states, transitions, inputs, outputs, machineType, encoding } = get()
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      get()
     const newOutputs = outputs.filter((o) => o !== name)
     set({
       outputs: newOutputs,
-      ...recomputeAll(states, transitions, inputs, newOutputs, machineType, encoding),
+      ...recomputeAll(
+        states,
+        transitions,
+        inputs,
+        newOutputs,
+        machineType,
+        encoding
+      ),
     })
   },
 
@@ -313,9 +467,14 @@ export const useFSMStore = create<FSMStoreState>((set, get) => ({
     if (!currentState) return
 
     // Find first transition matching inputValues
-    const outgoing = transitions.filter((t) => t.fromState === activeStateId && states.some((state) => state.id === t.toState))
-    const matching = getTransitionChoices(outgoing, inputs)
-      .find(({ condition }) => matchFSMCondition(condition, inputValues))?.transition
+    const outgoing = transitions.filter(
+      (t) =>
+        t.fromState === activeStateId &&
+        states.some((state) => state.id === t.toState)
+    )
+    const matching = getTransitionChoices(outgoing, inputs).find(
+      ({ condition }) => matchFSMCondition(condition, inputValues)
+    )?.transition
 
     if (matching) {
       set({ activeStateId: matching.toState })
@@ -360,15 +519,27 @@ export const useFSMStore = create<FSMStoreState>((set, get) => ({
   },
 
   arrangeSymmetrical: () => {
-    set((store) => ({ states: applySymmetricalLayout(store.states), layoutRevision: store.layoutRevision + 1 }))
+    set((store) => ({
+      states: applySymmetricalLayout(store.states),
+      layoutRevision: store.layoutRevision + 1,
+    }))
   },
 
   loadSnapshot: (snapshot) => {
-    const { states, transitions, inputs, outputs, machineType, encoding } = snapshot
+    const { states, transitions, inputs, outputs, machineType, encoding } =
+      snapshot
     set({
       ...snapshot,
-      activeStateId: (states.find((state) => state.isInitial) ?? states[0])?.id ?? null,
-      ...recomputeAll(states, transitions, inputs, outputs, machineType, encoding),
+      activeStateId:
+        (states.find((state) => state.isInitial) ?? states[0])?.id ?? null,
+      ...recomputeAll(
+        states,
+        transitions,
+        inputs,
+        outputs,
+        machineType,
+        encoding
+      ),
     })
   },
 

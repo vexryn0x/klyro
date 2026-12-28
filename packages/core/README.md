@@ -17,13 +17,15 @@ import { stepBoardSimulation } from '@klyro/core'
 const result = stepBoardSimulation({
   slots: [],
   switches: { 0: true },
-  wires: [{
-    id: 'switch-to-output',
-    source: 'main-input-clock-panel',
-    sourceHandle: 'input-0',
-    target: 'main-output-panel',
-    targetHandle: 'pin-0',
-  }],
+  wires: [
+    {
+      id: 'switch-to-output',
+      source: 'main-input-clock-panel',
+      sourceHandle: 'input-0',
+      target: 'main-output-panel',
+      targetHandle: 'pin-0',
+    },
+  ],
 })
 
 result.state.pins['main-output-panel']?.['pin-0'] // 1

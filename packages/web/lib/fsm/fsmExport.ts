@@ -43,7 +43,9 @@ export async function exportReactFlowToPng(
   isDark: boolean,
   defaultNodeSize = { width: 96, height: 96 }
 ): Promise<void> {
-  const viewportEl = container.querySelector('.react-flow__viewport') as HTMLElement | null
+  const viewportEl = container.querySelector(
+    '.react-flow__viewport'
+  ) as HTMLElement | null
   if (!viewportEl) {
     // Fallback to container capture if viewport element is not found
     const dataUrl = await toPng(container, {
@@ -128,4 +130,3 @@ function downloadDataUrl(dataUrl: string, filename: string): void {
   a.click()
   document.body.removeChild(a)
 }
-

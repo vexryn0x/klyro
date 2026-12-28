@@ -22,7 +22,9 @@ interface MobileDeviceNoticeProps {
   children?: React.ReactNode
 }
 
-export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps) {
+export default function MobileDeviceNotice({
+  children,
+}: MobileDeviceNoticeProps) {
   const [isDismissed, setIsDismissed] = useState(false)
   const [copied, setCopied] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -32,7 +34,8 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
   // Check if previously dismissed in this session
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const dismissed = sessionStorage.getItem('klyro_mobile_dismissed') === 'true'
+      const dismissed =
+        sessionStorage.getItem('klyro_mobile_dismissed') === 'true'
       setIsDismissed(dismissed)
     }
   }, [])
@@ -94,7 +97,6 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
       */}
       {!isDismissed ? (
         <div className="block lg:hidden w-full min-h-screen bg-bg text-text-primary select-none flex flex-col font-sans relative overflow-x-hidden">
-          
           {/* Subtle Grid Background with Radial Vignette — Exact same as Homepage Hero */}
           <div
             className="fixed inset-0 pointer-events-none z-0"
@@ -123,8 +125,12 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                 className="aspect-square"
               />
               <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-extrabold tracking-tight">Klyro</span>
-                <span className="text-xs font-extrabold text-label-gray">{APP_VERSION}</span>
+                <span className="text-2xl font-extrabold tracking-tight">
+                  Klyro
+                </span>
+                <span className="text-xs font-extrabold text-label-gray">
+                  {APP_VERSION}
+                </span>
               </div>
             </div>
 
@@ -160,10 +166,8 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
 
           {/* Main Content */}
           <main className="relative z-10 flex-1 w-full max-w-full px-4 sm:px-6 py-8 flex flex-col items-center gap-10">
-            
             {/* Hero Section — Matches Homepage Typography */}
             <div className="w-full flex flex-col items-center gap-4 text-center">
-              
               {/* Badge */}
               <div className="px-3.5 py-1 bg-label w-fit cursor-default">
                 <span className="text-xs sm:text-sm font-bold tracking-widest text-white uppercase">
@@ -178,7 +182,8 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
 
               {/* Sub-headline */}
               <h2 className="text-base sm:text-xl font-bold leading-snug max-w-lg text-text-primary">
-                The open-source lab bench for digital logic — designed for desktop and laptop computers.
+                The open-source lab bench for digital logic — designed for
+                desktop and laptop computers.
               </h2>
 
               {/* Desktop Advisory Card */}
@@ -192,7 +197,11 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                 </h3>
 
                 <p className="text-xs sm:text-sm text-para leading-relaxed">
-                  Klyro is a high-precision digital electronics lab bench. Placing 20-pin DIP ICs, precision Manhattan breadboard wiring, and real-time waveform timing analysis require the keyboard shortcuts, mouse accuracy, and screen space of a desktop or laptop.
+                  Klyro is a high-precision digital electronics lab bench.
+                  Placing 20-pin DIP ICs, precision Manhattan breadboard wiring,
+                  and real-time waveform timing analysis require the keyboard
+                  shortcuts, mouse accuracy, and screen space of a desktop or
+                  laptop.
                 </p>
 
                 {/* Actions */}
@@ -203,7 +212,9 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                     className="w-full text-white flex items-center justify-center px-4 py-3 bg-get-started text-sm sm:text-base font-bold gap-2 transition-all duration-300 hover:bg-get-started-hover hover:rounded-xl cursor-pointer"
                   >
                     {copied ? <Check size={18} /> : <Copy size={18} />}
-                    {copied ? 'Link Copied to Clipboard!' : 'Copy Link to Open on Laptop'}
+                    {copied
+                      ? 'Link Copied to Clipboard!'
+                      : 'Copy Link to Open on Laptop'}
                   </button>
 
                   <button
@@ -253,7 +264,9 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                     Pocket IC Companion
                   </h3>
                   <p className="text-xs sm:text-sm text-para leading-relaxed">
-                    Instant pinouts, gate layouts, and truth tables for all 31 TTL ICs on your phone while breadboarding in your college or electronics lab.
+                    Instant pinouts, gate layouts, and truth tables for all 31
+                    TTL ICs on your phone while breadboarding in your college or
+                    electronics lab.
                   </p>
                 </div>
 
@@ -269,7 +282,9 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                     Circuit Viewer & Snapshots
                   </h3>
                   <p className="text-xs sm:text-sm text-para leading-relaxed">
-                    Pinch-to-zoom into saved circuits, inspect component assignments, and verify wire paths without risking accidental edits.
+                    Pinch-to-zoom into saved circuits, inspect component
+                    assignments, and verify wire paths without risking
+                    accidental edits.
                   </p>
                 </div>
 
@@ -285,7 +300,9 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                     Timing & Waveform Inspector
                   </h3>
                   <p className="text-xs sm:text-sm text-para leading-relaxed">
-                    Review multi-channel digital signal waveforms, clock frequency transitions, and timing histories recorded during desktop runs.
+                    Review multi-channel digital signal waveforms, clock
+                    frequency transitions, and timing histories recorded during
+                    desktop runs.
                   </p>
                 </div>
 
@@ -301,7 +318,8 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                     One-Tap Desktop Hand-Off
                   </h3>
                   <p className="text-xs sm:text-sm text-para leading-relaxed">
-                    Send your circuit project link directly to your laptop or email to pick up right where you left off.
+                    Send your circuit project link directly to your laptop or
+                    email to pick up right where you left off.
                   </p>
                 </div>
               </div>
@@ -323,7 +341,10 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
 
               {/* Search Bar */}
               <div className="relative w-full">
-                <Search size={16} className="absolute left-3 top-3 text-label-gray" />
+                <Search
+                  size={16}
+                  className="absolute left-3 top-3 text-label-gray"
+                />
                 <input
                   type="text"
                   value={searchQuery}
@@ -382,10 +403,10 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                             pin.function === 'vcc'
                               ? 'text-red-500'
                               : pin.function === 'gnd'
-                              ? 'text-blue-500'
-                              : pin.function === 'output'
-                              ? 'text-emerald-500'
-                              : 'text-text-primary'
+                                ? 'text-blue-500'
+                                : pin.function === 'output'
+                                  ? 'text-emerald-500'
+                                  : 'text-text-primary'
                           }`}
                         >
                           {pin.label}
@@ -411,10 +432,13 @@ export default function MobileDeviceNotice({ children }: MobileDeviceNoticeProps
                   className="aspect-square"
                 />
                 <span className="font-extrabold text-base">Klyro</span>
-                <span className="text-xs font-extrabold text-label-gray">{APP_VERSION}</span>
+                <span className="text-xs font-extrabold text-label-gray">
+                  {APP_VERSION}
+                </span>
               </div>
               <p className="text-xs text-text-secondary">
-                The open-source lab bench for digital logic · Designed for desktop & laptop displays.
+                The open-source lab bench for digital logic · Designed for
+                desktop & laptop displays.
               </p>
             </div>
           </footer>

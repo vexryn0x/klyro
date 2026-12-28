@@ -55,11 +55,11 @@ export function evaluate74LS90(ctx: SequentialEvaluatorContext): void {
   const isReset0 = r0_1 && r0_2
 
   if (isReset9) {
-    qa = true  // QA = 1
-    div5 = 4   // QB=0, QC=0, QD=1 -> 1001 (BCD 9)
+    qa = true // QA = 1
+    div5 = 4 // QB=0, QC=0, QD=1 -> 1001 (BCD 9)
   } else if (isReset0) {
     qa = false
-    div5 = 0   // QB=0, QC=0, QD=0 -> 0000 (BCD 0)
+    div5 = 0 // QB=0, QC=0, QD=0 -> 0000 (BCD 0)
   } else {
     // Divide-by-2 section: falling edge on CKA (Pin 14)
     const isCkaFalling = ctx.isClockTriggered(14, 'falling')
@@ -85,8 +85,8 @@ export function evaluate74LS90(ctx: SequentialEvaluatorContext): void {
   const qd = div5 === 4
 
   ctx.setPinSignal(12, qa ? 'HIGH' : 'LOW') // QA
-  ctx.setPinSignal(9, qb ? 'HIGH' : 'LOW')  // QB
-  ctx.setPinSignal(8, qc ? 'HIGH' : 'LOW')  // QC
+  ctx.setPinSignal(9, qb ? 'HIGH' : 'LOW') // QB
+  ctx.setPinSignal(8, qc ? 'HIGH' : 'LOW') // QC
   ctx.setPinSignal(11, qd ? 'HIGH' : 'LOW') // QD
 
   ctx.setChipState({ ...state, qa, div5 })
@@ -137,8 +137,8 @@ export function evaluate74LS93(ctx: SequentialEvaluatorContext): void {
   const qd = (div8 & 4) !== 0
 
   ctx.setPinSignal(12, qa ? 'HIGH' : 'LOW') // QA
-  ctx.setPinSignal(9, qb ? 'HIGH' : 'LOW')  // QB
-  ctx.setPinSignal(8, qc ? 'HIGH' : 'LOW')  // QC
+  ctx.setPinSignal(9, qb ? 'HIGH' : 'LOW') // QB
+  ctx.setPinSignal(8, qc ? 'HIGH' : 'LOW') // QC
   ctx.setPinSignal(11, qd ? 'HIGH' : 'LOW') // QD
 
   ctx.setChipState({ ...state, qa, div8 })
@@ -179,7 +179,8 @@ export function evaluate74x191(ctx: SequentialEvaluatorContext): void {
     const b = toBool(ctx.getPinSignal(1), false) ?? false
     const c = toBool(ctx.getPinSignal(10), false) ?? false
     const d = toBool(ctx.getPinSignal(11), false) ?? false
-    count = (a ? 1 : 0) | ((b ? 1 : 0) << 1) | ((c ? 1 : 0) << 2) | ((d ? 1 : 0) << 3)
+    count =
+      (a ? 1 : 0) | ((b ? 1 : 0) << 1) | ((c ? 1 : 0) << 2) | ((d ? 1 : 0) << 3)
   } else {
     // Synchronous clocking on rising edge
     const isRisingEdge = ctx.isClockTriggered(15, 'rising')
@@ -203,14 +204,12 @@ export function evaluate74x191(ctx: SequentialEvaluatorContext): void {
   const rco = !(isTerminal && !cten && currClk === 'LOW')
 
   // Set Outputs
-  ctx.setPinSignal(2, (count & 1) !== 0 ? 'HIGH' : 'LOW')  // QA
-  ctx.setPinSignal(3, (count & 2) !== 0 ? 'HIGH' : 'LOW')  // QB
-  ctx.setPinSignal(4, (count & 4) !== 0 ? 'HIGH' : 'LOW')  // QC
-  ctx.setPinSignal(5, (count & 8) !== 0 ? 'HIGH' : 'LOW')  // QD
-  ctx.setPinSignal(14, maxMin ? 'HIGH' : 'LOW')            // /MAX//MIN
-  ctx.setPinSignal(13, rco ? 'HIGH' : 'LOW')               // RCO
+  ctx.setPinSignal(2, (count & 1) !== 0 ? 'HIGH' : 'LOW') // QA
+  ctx.setPinSignal(3, (count & 2) !== 0 ? 'HIGH' : 'LOW') // QB
+  ctx.setPinSignal(4, (count & 4) !== 0 ? 'HIGH' : 'LOW') // QC
+  ctx.setPinSignal(5, (count & 8) !== 0 ? 'HIGH' : 'LOW') // QD
+  ctx.setPinSignal(14, maxMin ? 'HIGH' : 'LOW') // /MAX//MIN
+  ctx.setPinSignal(13, rco ? 'HIGH' : 'LOW') // RCO
 
   ctx.setChipState({ ...state, count })
 }
-
-

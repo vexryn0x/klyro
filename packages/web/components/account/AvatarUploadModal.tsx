@@ -1,6 +1,14 @@
 'use client'
 import React, { useState, useRef } from 'react'
-import { X, Upload, Link as LinkIcon, Loader2, Camera, AlertCircle, CheckCircle2 } from 'lucide-react'
+import {
+  X,
+  Upload,
+  Link as LinkIcon,
+  Loader2,
+  Camera,
+  AlertCircle,
+  CheckCircle2,
+} from 'lucide-react'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import NProgress from 'nprogress'
@@ -96,14 +104,20 @@ export default function AvatarUploadModal({
         }, 600)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred while saving avatar.')
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'An error occurred while saving avatar.'
+      )
     } finally {
       setUploading(false)
       NProgress.done()
     }
   }
   const activePreview =
-    tab === 'upload' ? previewUrl || currentAvatarUrl : directUrl || currentAvatarUrl
+    tab === 'upload'
+      ? previewUrl || currentAvatarUrl
+      : directUrl || currentAvatarUrl
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 select-none">
       <div className="w-full max-w-md bg-neutral-100 dark:bg-[#171717] border border-neutral-300 dark:border-neutral-700/60 rounded-2xl p-6 sm:p-7 flex flex-col gap-5 shadow-2xl">
@@ -220,7 +234,9 @@ export default function AvatarUploadModal({
               />
               <Upload className="w-6 h-6 text-[#4F6EF7] mb-1" />
               <p className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                {selectedFile ? selectedFile.name : 'Click to upload or drag & drop'}
+                {selectedFile
+                  ? selectedFile.name
+                  : 'Click to upload or drag & drop'}
               </p>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                 {selectedFile
@@ -244,7 +260,8 @@ export default function AvatarUploadModal({
                 className="w-full px-3.5 py-2 text-xs bg-neutral-200 dark:bg-[#111111] dark:text-white border border-neutral-300 dark:border-neutral-700/60 rounded-lg outline-none transition-all focus:border-[#4F6EF7] focus:ring-2 focus:ring-[#4F6EF7]/20 placeholder:text-neutral-500"
               />
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Direct link to an image hosted on GitHub, Imgur, or cloud storage
+                Direct link to an image hosted on GitHub, Imgur, or cloud
+                storage
               </p>
             </div>
           )}

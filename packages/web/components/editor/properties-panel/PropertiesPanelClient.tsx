@@ -44,10 +44,7 @@ interface Props {
   selected?: SelectedIC | null
   onRemove?: () => void
 }
-export default function PropertiesPanelClient({
-  selected,
-  onRemove,
-}: Props) {
+export default function PropertiesPanelClient({ selected, onRemove }: Props) {
   const [collapsed, setCollapsed] = useState(true)
   return (
     <aside
@@ -250,7 +247,8 @@ export default function PropertiesPanelClient({
                   {selected.pins.map((pin, i) => {
                     const isNC = pin.state === 'unconnected'
                     const displayState = isNC ? 'NC' : pin.state
-                    const stateColor = stateColors[pin.state] || stateColors.unconnected
+                    const stateColor =
+                      stateColors[pin.state] || stateColors.unconnected
 
                     return (
                       <div
@@ -309,7 +307,11 @@ export default function PropertiesPanelClient({
                 {selected.datasheetUrl && (
                   <button
                     onClick={() =>
-                      window.open(selected.datasheetUrl, '_blank', 'noopener,noreferrer')
+                      window.open(
+                        selected.datasheetUrl,
+                        '_blank',
+                        'noopener,noreferrer'
+                      )
                     }
                     className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-[12px] font-medium cursor-pointer border-none transition-all duration-150"
                     style={{

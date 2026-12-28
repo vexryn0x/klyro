@@ -110,7 +110,8 @@ const TYPE_CONFIGS: Record<VerificationType, TypeDetails> = {
     badgeClass:
       'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
     icon: CheckCircle2,
-    iconBgClass: 'bg-emerald-500/10 border-emerald-500/20 shadow-emerald-500/10',
+    iconBgClass:
+      'bg-emerald-500/10 border-emerald-500/20 shadow-emerald-500/10',
     iconColorClass: 'text-emerald-500',
     title: 'Email updated successfully',
     description:
@@ -123,7 +124,8 @@ const TYPE_CONFIGS: Record<VerificationType, TypeDetails> = {
     badgeClass:
       'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
     icon: Lock,
-    iconBgClass: 'bg-emerald-500/10 border-emerald-500/20 shadow-emerald-500/10',
+    iconBgClass:
+      'bg-emerald-500/10 border-emerald-500/20 shadow-emerald-500/10',
     iconColorClass: 'text-emerald-500',
     title: 'Password changed successfully',
     description:
@@ -174,7 +176,8 @@ const TYPE_CONFIGS: Record<VerificationType, TypeDetails> = {
     badgeClass:
       'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
     icon: CheckCircle2,
-    iconBgClass: 'bg-emerald-500/10 border-emerald-500/20 shadow-emerald-500/10',
+    iconBgClass:
+      'bg-emerald-500/10 border-emerald-500/20 shadow-emerald-500/10',
     iconColorClass: 'text-emerald-500',
     title: 'Email confirmed',
     description:
@@ -244,10 +247,10 @@ export default function VerifyCard({ type, email, message }: VerifyCardProps) {
       type === 'recovery'
         ? 'recovery'
         : type === 'signup'
-        ? 'signup'
-        : type === 'email_change'
-        ? 'email_change'
-        : 'email'
+          ? 'signup'
+          : type === 'email_change'
+            ? 'email_change'
+            : 'email'
 
     try {
       const { error } = await supabase.auth.verifyOtp({
@@ -310,9 +313,14 @@ export default function VerifyCard({ type, email, message }: VerifyCardProps) {
       }
 
       resendCooldown.startCooldown(60)
-      setResendSuccess('Verification email resent! Please check your spam folder.')
+      setResendSuccess(
+        'Verification email resent! Please check your spam folder.'
+      )
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to resend verification email'
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Failed to resend verification email'
       setOtpError(msg)
     } finally {
       NProgress.done()
@@ -377,7 +385,9 @@ export default function VerifyCard({ type, email, message }: VerifyCardProps) {
               <KeyRound className="w-3.5 h-3.5 text-[#4F6EF7]" />
               Enter Verification Code (OTP)
             </label>
-            <span className="text-[11px] text-neutral-400">from your email</span>
+            <span className="text-[11px] text-neutral-400">
+              from your email
+            </span>
           </div>
 
           <form onSubmit={handleVerifyOtp} className="flex gap-2">
@@ -463,29 +473,34 @@ export default function VerifyCard({ type, email, message }: VerifyCardProps) {
       </div>
 
       {/* Resend Email Section with Anti-Spam Rate Limit Cooldown */}
-      {(type === 'signup' || type === 'recovery' || type === 'magiclink') && email && (
-        <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-200 dark:border-neutral-800/80">
-          <span className="text-neutral-500">Didn&apos;t receive the email?</span>
-          <button
-            type="button"
-            disabled={resendLoading || resendCooldown.isCoolingDown}
-            onClick={handleResend}
-            className="font-medium text-[#4F6EF7] hover:underline disabled:text-neutral-400 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
-          >
-            {resendLoading
-              ? 'Resending...'
-              : resendCooldown.isCoolingDown
-              ? `Resend in ${resendCooldown.secondsLeft}s`
-              : 'Resend email'}
-          </button>
-        </div>
-      )}
+      {(type === 'signup' || type === 'recovery' || type === 'magiclink') &&
+        email && (
+          <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-200 dark:border-neutral-800/80">
+            <span className="text-neutral-500">
+              Didn&apos;t receive the email?
+            </span>
+            <button
+              type="button"
+              disabled={resendLoading || resendCooldown.isCoolingDown}
+              onClick={handleResend}
+              className="font-medium text-[#4F6EF7] hover:underline disabled:text-neutral-400 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+            >
+              {resendLoading
+                ? 'Resending...'
+                : resendCooldown.isCoolingDown
+                  ? `Resend in ${resendCooldown.secondsLeft}s`
+                  : 'Resend email'}
+            </button>
+          </div>
+        )}
 
       {/* Discreet footer note for email actions without email prop */}
-      {(!email || (type !== 'signup' && type !== 'recovery' && type !== 'magiclink')) &&
+      {(!email ||
+        (type !== 'signup' && type !== 'recovery' && type !== 'magiclink')) &&
         (type === 'email_change' || type === 'email_change_pending') && (
           <p className="text-center text-[11px] text-neutral-500 dark:text-neutral-500 pt-1 border-t border-neutral-200 dark:border-neutral-800/80">
-            Didn&apos;t receive the email? Check your spam folder or try again from settings.
+            Didn&apos;t receive the email? Check your spam folder or try again
+            from settings.
           </p>
         )}
     </div>

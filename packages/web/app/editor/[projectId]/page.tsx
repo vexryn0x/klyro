@@ -41,7 +41,11 @@ export default async function EditorPage({ params, searchParams }: Props) {
     if (circuit) projectName = circuit.name
   }
   return (
-    <ProjectSync key={`${user?.id ?? 'guest'}:${projectId}`} projectId={projectId} userId={user?.id}>
+    <ProjectSync
+      key={`${user?.id ?? 'guest'}:${projectId}`}
+      projectId={projectId}
+      userId={user?.id}
+    >
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-bg text-text-primary">
         <Topbar
           avatarUrl={avatarUrl}
@@ -54,22 +58,31 @@ export default async function EditorPage({ params, searchParams }: Props) {
         {activeModule === 'pld' ? (
           <PldModule />
         ) : isKMap ? (
-          <KMapModule projectId={projectId} {...(user?.id ? { userId: user.id } : {})} />
+          <KMapModule
+            projectId={projectId}
+            {...(user?.id ? { userId: user.id } : {})}
+          />
         ) : isFSM ? (
-          <FSMModule projectId={projectId} {...(user?.id ? { userId: user.id } : {})} />
+          <FSMModule
+            projectId={projectId}
+            {...(user?.id ? { userId: user.id } : {})}
+          />
         ) : (
           <>
-          <BoardLabs userId={user?.id} lab={resolveSequentialLab(query.lab)} />
-          <div className="flex flex-1 overflow-hidden gap-1">
-            <Sidebar />
-            <div className="flex-1 flex flex-col overflow-hidden border-l-2 border-t-2 border-r-2 border-border-theme">
-              <main className="flex-1 overflow-hidden">
-                <EditorCanvas />
-              </main>
-              <BottomPanel />
+            <BoardLabs
+              userId={user?.id}
+              lab={resolveSequentialLab(query.lab)}
+            />
+            <div className="flex flex-1 overflow-hidden gap-1">
+              <Sidebar />
+              <div className="flex-1 flex flex-col overflow-hidden border-l-2 border-t-2 border-r-2 border-border-theme">
+                <main className="flex-1 overflow-hidden">
+                  <EditorCanvas />
+                </main>
+                <BottomPanel />
+              </div>
+              <PropertiesPanel />
             </div>
-            <PropertiesPanel />
-          </div>
           </>
         )}
         <CanvasToast />

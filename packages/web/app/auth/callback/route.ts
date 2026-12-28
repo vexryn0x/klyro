@@ -52,7 +52,9 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(`${origin}/account/change-password`)
       }
       if (type === 'email_change') {
-        return NextResponse.redirect(`${origin}/auth/verify?type=email_change_completed`)
+        return NextResponse.redirect(
+          `${origin}/auth/verify?type=email_change_completed`
+        )
       }
       return NextResponse.redirect(`${origin}/account`)
     }

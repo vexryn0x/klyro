@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-const SESSION_DURATION_MS = 24 * 60 * 60 * 1000 
+const SESSION_DURATION_MS = 24 * 60 * 60 * 1000
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -62,7 +62,11 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/account/change-password') ||
     request.nextUrl.pathname.startsWith('/account/reset-password')
 
-  if (!user && request.nextUrl.pathname.startsWith('/account') && !isPasswordRecoveryRoute) {
+  if (
+    !user &&
+    request.nextUrl.pathname.startsWith('/account') &&
+    !isPasswordRecoveryRoute
+  ) {
     return NextResponse.redirect(new URL('/auth/login', request.url))
   }
   return supabaseResponse

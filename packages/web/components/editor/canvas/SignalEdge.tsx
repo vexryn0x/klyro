@@ -19,7 +19,10 @@ export const NET_PALETTE = [
   '#eab308', // Gold
 ]
 
-export function getNetColor(sourceNode?: string, sourceHandle?: string | null): string {
+export function getNetColor(
+  sourceNode?: string,
+  sourceHandle?: string | null
+): string {
   const key = `${sourceNode ?? ''}:${sourceHandle ?? ''}`
   let hash = 0
   for (let i = 0; i < key.length; i++) {
@@ -30,11 +33,15 @@ export function getNetColor(sourceNode?: string, sourceHandle?: string | null): 
   return NET_PALETTE[index]!
 }
 
-function formatEndpointLabel(nodeId?: string, handleId?: string | null): string {
+function formatEndpointLabel(
+  nodeId?: string,
+  handleId?: string | null
+): string {
   if (!nodeId) return 'Pin'
   if (nodeId === 'main-input-clock-panel') {
     if (handleId === 'input-gnd') return 'GND'
-    if (handleId?.startsWith('clock-')) return `CLK ${handleId.replace('clock-', '')}Hz`
+    if (handleId?.startsWith('clock-'))
+      return `CLK ${handleId.replace('clock-', '')}Hz`
     return `IN ${handleId?.replace('input-', '') ?? ''}`
   }
   if (nodeId === 'main-output-panel') {
@@ -100,11 +107,12 @@ export default function SignalEdge({
 
   const state = useEditorEdgesStore((s) => s.edgeSignals[id]) ?? 'unconnected'
   const displayColor =
-    state === 'unconnected' ? netColor : signalColors[state] ?? netColor
+    state === 'unconnected' ? netColor : (signalColors[state] ?? netColor)
 
   // Midpoint coordinate for tooltip label
   const midPoint = useMemo(() => {
-    if (waypoints.length === 0) return { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 }
+    if (waypoints.length === 0)
+      return { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 }
     const midIdx = Math.floor(waypoints.length / 2)
     return waypoints[midIdx]!
   }, [waypoints, sourceX, targetX, sourceY, targetY])
@@ -113,7 +121,13 @@ export default function SignalEdge({
   const targetLabel = formatEndpointLabel(target, targetHandleId)
 
   const opacity = isAnyHovered ? (isThisHovered ? 1 : 0.2) : 1
-  const strokeWidth = isDeleteHighlight ? 3.5 : isThisHovered ? 3.5 : selected ? 3 : 2
+  const strokeWidth = isDeleteHighlight
+    ? 3.5
+    : isThisHovered
+      ? 3.5
+      : selected
+        ? 3
+        : 2
 
   return (
     <g
@@ -145,7 +159,9 @@ export default function SignalEdge({
         id={id}
         d={edgePath}
         fill="none"
-        stroke={isDeleteHighlight ? '#ef4444' : selected ? '#ffffff' : displayColor}
+        stroke={
+          isDeleteHighlight ? '#ef4444' : selected ? '#ffffff' : displayColor
+        }
         strokeWidth={strokeWidth}
         strokeDasharray={isDeleteHighlight ? '6,3' : 'none'}
         strokeLinecap="round"
@@ -154,11 +170,12 @@ export default function SignalEdge({
           filter: isDeleteHighlight
             ? 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.95))'
             : selected
-            ? 'drop-shadow(0 0 4px rgba(255,255,255,0.8))'
-            : isThisHovered
-            ? `drop-shadow(0 0 6px ${displayColor})`
-            : 'none',
-          transition: 'stroke 0.15s ease, stroke-width 0.15s ease, filter 0.15s ease',
+              ? 'drop-shadow(0 0 4px rgba(255,255,255,0.8))'
+              : isThisHovered
+                ? `drop-shadow(0 0 6px ${displayColor})`
+                : 'none',
+          transition:
+            'stroke 0.15s ease, stroke-width 0.15s ease, filter 0.15s ease',
         }}
       />
 

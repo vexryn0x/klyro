@@ -17,7 +17,10 @@ import {
 import Image from 'next/image'
 import NProgress from 'nprogress'
 import { createClient } from '@/lib/supabase/client'
-import { createClient as createSupabaseJsClient, type User } from '@supabase/supabase-js'
+import {
+  createClient as createSupabaseJsClient,
+  type User,
+} from '@supabase/supabase-js'
 import { useCooldown } from '@/components/hooks/useCooldown'
 
 interface SecurityCardProps {
@@ -157,14 +160,16 @@ export default function SecurityCard({ user }: SecurityCardProps) {
       if (verifyError) {
         setPasswordLoading(false)
         NProgress.done()
-        setPasswordError('Current password is incorrect. Please verify and try again.')
+        setPasswordError(
+          'Current password is incorrect. Please verify and try again.'
+        )
         return
       }
     }
 
     // Step B: Dispatch password change verification email directing to /account/change-password
     const siteUrl = typeof window !== 'undefined' ? window.location.origin : ''
-    
+
     // Use an implicit client so the link works cross-browser/cross-profile without PKCE cookie dependency
     const nonPkceClient = createSupabaseJsClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -177,9 +182,10 @@ export default function SecurityCard({ user }: SecurityCardProps) {
       }
     )
 
-    const { error: resetError } = await nonPkceClient.auth.resetPasswordForEmail(email, {
-      redirectTo: `${siteUrl}/account/change-password`,
-    })
+    const { error: resetError } =
+      await nonPkceClient.auth.resetPasswordForEmail(email, {
+        redirectTo: `${siteUrl}/account/change-password`,
+      })
 
     setPasswordLoading(false)
     NProgress.done()
@@ -210,7 +216,9 @@ export default function SecurityCard({ user }: SecurityCardProps) {
       if (error) {
         console.error('Error signing out other sessions:', error)
       } else {
-        setSessionsSuccess('Successfully signed out of all other active sessions.')
+        setSessionsSuccess(
+          'Successfully signed out of all other active sessions.'
+        )
         setTimeout(() => setSessionsSuccess(null), 4000)
       }
     } catch (err) {
@@ -222,7 +230,6 @@ export default function SecurityCard({ user }: SecurityCardProps) {
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      
       {/* 1. Email Address Card (Supabase style) */}
       <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] shadow-xs overflow-hidden">
         <div className="p-6">
@@ -232,7 +239,8 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                 Email Address
               </h2>
               <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-                The primary email address associated with your account for sign-in and security notifications.
+                The primary email address associated with your account for
+                sign-in and security notifications.
               </p>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
@@ -251,7 +259,10 @@ export default function SecurityCard({ user }: SecurityCardProps) {
 
             {/* Email change expanded form */}
             {isChangingEmail && (
-              <form onSubmit={handleEmailUpdate} className="mt-4 flex flex-col gap-3">
+              <form
+                onSubmit={handleEmailUpdate}
+                className="mt-4 flex flex-col gap-3"
+              >
                 <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                   New Email Address
                 </label>
@@ -268,15 +279,21 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                   <div className="flex gap-2">
                     <button
                       type="submit"
-                      disabled={emailLoading || !newEmail.trim() || emailCooldown.isCoolingDown}
+                      disabled={
+                        emailLoading ||
+                        !newEmail.trim() ||
+                        emailCooldown.isCoolingDown
+                      }
                       className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#4F6EF7] hover:bg-[#3D5CE8] disabled:opacity-50 transition-colors cursor-pointer"
                     >
-                      {emailLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                      {emailLoading && (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      )}
                       {emailLoading
                         ? 'Sending...'
                         : emailCooldown.isCoolingDown
-                        ? `Resend in ${emailCooldown.secondsLeft}s`
-                        : 'Send Verification'}
+                          ? `Resend in ${emailCooldown.secondsLeft}s`
+                          : 'Send Verification'}
                     </button>
                     <button
                       type="button"
@@ -293,7 +310,8 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                   </div>
                 </div>
                 <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                  Rate limit: 1 verification email every 60 seconds to protect against spam.
+                  Rate limit: 1 verification email every 60 seconds to protect
+                  against spam.
                 </p>
               </form>
             )}
@@ -313,7 +331,8 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                     <p>{emailSuccess}</p>
                     {emailCooldown.isCoolingDown && (
                       <p className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-1">
-                        You can request another verification email in {emailCooldown.secondsLeft}s.
+                        You can request another verification email in{' '}
+                        {emailCooldown.secondsLeft}s.
                       </p>
                     )}
                   </div>
@@ -325,7 +344,10 @@ export default function SecurityCard({ user }: SecurityCardProps) {
 
         {/* Footer */}
         <div className="px-6 py-3.5 bg-neutral-50 dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
-          <span>A verification email will be dispatched to confirm ownership of the new address.</span>
+          <span>
+            A verification email will be dispatched to confirm ownership of the
+            new address.
+          </span>
           {!isChangingEmail && (
             <button
               type="button"
@@ -351,10 +373,11 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                 Password & Authentication
               </h2>
               <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-                Manage your login credentials and view your linked sign-in providers.
+                Manage your login credentials and view your linked sign-in
+                providers.
               </p>
             </div>
-            
+
             {/* Provider Badge */}
             {isGitHub ? (
               <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200">
@@ -377,8 +400,10 @@ export default function SecurityCard({ user }: SecurityCardProps) {
 
           <div className="mt-5">
             {isChangingPassword ? (
-              <form onSubmit={handlePasswordVerificationRequest} className="flex flex-col gap-4">
-                
+              <form
+                onSubmit={handlePasswordVerificationRequest}
+                className="flex flex-col gap-4"
+              >
                 {/* Current Password Field (Required for verification) */}
                 {!isGitHub ? (
                   <div className="flex flex-col gap-1.5">
@@ -398,8 +423,14 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                       />
                       <button
                         type="button"
-                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                        aria-label={showCurrentPassword ? 'Hide password' : 'Show password'}
+                        onClick={() =>
+                          setShowCurrentPassword(!showCurrentPassword)
+                        }
+                        aria-label={
+                          showCurrentPassword
+                            ? 'Hide password'
+                            : 'Show password'
+                        }
                         className="absolute right-3 top-2.5 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
                       >
                         {showCurrentPassword ? (
@@ -412,7 +443,8 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                   </div>
                 ) : (
                   <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-[#1A1A1A] border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                    You are signed in via GitHub. Click below to receive a secure link at{' '}
+                    You are signed in via GitHub. Click below to receive a
+                    secure link at{' '}
                     <span className="font-mono font-semibold text-neutral-900 dark:text-white">
                       {email}
                     </span>{' '}
@@ -430,14 +462,16 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                     }
                     className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#4F6EF7] hover:bg-[#3D5CE8] disabled:opacity-50 transition-colors cursor-pointer"
                   >
-                    {passwordLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {passwordLoading && (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    )}
                     {passwordLoading
                       ? 'Sending...'
                       : passwordCooldown.isCoolingDown
-                      ? `Resend in ${passwordCooldown.secondsLeft}s`
-                      : isGitHub
-                      ? 'Send Setup Email'
-                      : 'Verify & Send Link'}
+                        ? `Resend in ${passwordCooldown.secondsLeft}s`
+                        : isGitHub
+                          ? 'Send Setup Email'
+                          : 'Verify & Send Link'}
                   </button>
                   <button
                     type="button"
@@ -453,7 +487,8 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                   </button>
                 </div>
                 <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                  Rate limit: 1 reset verification email every 60 seconds to prevent spam.
+                  Rate limit: 1 reset verification email every 60 seconds to
+                  prevent spam.
                 </p>
               </form>
             ) : (
@@ -485,7 +520,8 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                     <p>{passwordSuccess}</p>
                     {passwordCooldown.isCoolingDown && (
                       <p className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-1">
-                        You can request another verification link in {passwordCooldown.secondsLeft}s.
+                        You can request another verification link in{' '}
+                        {passwordCooldown.secondsLeft}s.
                       </p>
                     )}
                   </div>
@@ -508,7 +544,10 @@ export default function SecurityCard({ user }: SecurityCardProps) {
 
         {/* Footer */}
         <div className="px-6 py-3.5 bg-neutral-50 dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
-          <span>Current password verification required. A secure link will be sent to your email to set the new password.</span>
+          <span>
+            Current password verification required. A secure link will be sent
+            to your email to set the new password.
+          </span>
           {!isChangingPassword && (
             <button
               type="button"
@@ -534,7 +573,8 @@ export default function SecurityCard({ user }: SecurityCardProps) {
                 Active Sessions
               </h2>
               <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-                Devices and browser sessions currently logged into your Klyro workspace.
+                Devices and browser sessions currently logged into your Klyro
+                workspace.
               </p>
             </div>
           </div>
@@ -566,19 +606,22 @@ export default function SecurityCard({ user }: SecurityCardProps) {
 
         {/* Footer */}
         <div className="px-6 py-3.5 bg-neutral-50 dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
-          <span>Revoke access on public computers or unrecognized browsers.</span>
+          <span>
+            Revoke access on public computers or unrecognized browsers.
+          </span>
           <button
             type="button"
             onClick={handleSignOutOthers}
             disabled={sessionsLoading}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-800 dark:text-neutral-200 bg-neutral-200 dark:bg-[#262626] hover:bg-neutral-300 dark:hover:bg-[#333333] disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {sessionsLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            {sessionsLoading && (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            )}
             Sign Out Other Sessions
           </button>
         </div>
       </div>
-
     </div>
   )
 }

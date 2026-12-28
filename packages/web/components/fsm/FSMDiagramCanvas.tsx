@@ -24,8 +24,13 @@ import EditStateModal from './EditStateModal'
 import EditTransitionModal from './EditTransitionModal'
 import { transitionGeometry } from '@/lib/fsm/fsmLayout'
 
-function updateSelection(previous: Set<string>, changes: (NodeChange | EdgeChange)[]) {
-  const selectionChanges = changes.filter((change) => change.type === 'select' || change.type === 'remove')
+function updateSelection(
+  previous: Set<string>,
+  changes: (NodeChange | EdgeChange)[]
+) {
+  const selectionChanges = changes.filter(
+    (change) => change.type === 'select' || change.type === 'remove'
+  )
   if (!selectionChanges.length) return previous
   const next = new Set(previous)
   for (const change of selectionChanges) {
@@ -49,12 +54,19 @@ function DiagramViewport({ nodes }: { nodes: Node[] }) {
     const y = Math.min(...nodes.map((node) => node.position.y)) - 54
     const right = Math.max(...nodes.map((node) => node.position.x + 96)) + 40
     const bottom = Math.max(...nodes.map((node) => node.position.y + 96)) + 40
-    void fitBounds({ x, y, width: right - x, height: bottom - y }, { padding: 0.1 })
+    void fitBounds(
+      { x, y, width: right - x, height: bottom - y },
+      { padding: 0.1 }
+    )
   }, [fitBounds, height, nodes, revision, width])
   return null
 }
 
-export default function FSMDiagramCanvas({ showLabel }: { showLabel: boolean }) {
+export default function FSMDiagramCanvas({
+  showLabel,
+}: {
+  showLabel: boolean
+}) {
   const states = useFSMStore((s) => s.states)
   const transitions = useFSMStore((s) => s.transitions)
   const encodings = useFSMStore((s) => s.encodings)
@@ -62,10 +74,15 @@ export default function FSMDiagramCanvas({ showLabel }: { showLabel: boolean }) 
   const removeElements = useFSMStore((s) => s.removeElements)
 
   const [editStateId, setEditStateId] = useState<string | null>(null)
-  const [draft, setDraft] = useState<{ fromState: string; toState: string } | null>(null)
+  const [draft, setDraft] = useState<{
+    fromState: string
+    toState: string
+  } | null>(null)
   const [editTransitionId, setEditTransitionId] = useState<string | null>(null)
   const [selectedStates, setSelectedStates] = useState(() => new Set<string>())
-  const [selectedTransitions, setSelectedTransitions] = useState(() => new Set<string>())
+  const [selectedTransitions, setSelectedTransitions] = useState(
+    () => new Set<string>()
+  )
 
   const nodeTypes = useMemo(() => ({ stateNode: StateNode }), [])
   const edgeTypes = useMemo(() => ({ transitionEdge: TransitionEdge }), [])
@@ -92,10 +109,13 @@ export default function FSMDiagramCanvas({ showLabel }: { showLabel: boolean }) 
 
   // Map FSM transitions to ReactFlow edges with symmetrical arc calculation
   const edges: Edge[] = useMemo(() => {
-    const center = states.reduce((point, state) => ({
-      x: point.x + (state.x + 48) / states.length,
-      y: point.y + (state.y + 48) / states.length,
-    }), { x: 0, y: 0 })
+    const center = states.reduce(
+      (point, state) => ({
+        x: point.x + (state.x + 48) / states.length,
+        y: point.y + (state.y + 48) / states.length,
+      }),
+      { x: 0, y: 0 }
+    )
     const stateMap = new Map(states.map((state) => [state.id, state]))
     const byPair = new Map<string, string[]>()
     for (const transition of transitions) {
@@ -113,13 +133,34 @@ export default function FSMDiagramCanvas({ showLabel }: { showLabel: boolean }) 
       const index = group.indexOf(id)
       const loop = fromState === toState
       const reverse = byPair.has(JSON.stringify([toState, fromState]))
-      const lane = loop ? index : reverse ? 36 + 46 * index : (index - (group.length - 1) / 2) * 48
-      return [{
-        id, source: fromState, target: toState, sourceHandle: 'right', targetHandle: 'left-in',
-        type: 'transitionEdge', selected: selectedTransitions.has(id),
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#4F6EF7', width: 14, height: 14 },
-        data: { condition, mealyOutputs, geometry: transitionGeometry(from, to, center, lane, loop), onEdit: setEditTransitionId },
-      }]
+      const lane = loop
+        ? index
+        : reverse
+          ? 36 + 46 * index
+          : (index - (group.length - 1) / 2) * 48
+      return [
+        {
+          id,
+          source: fromState,
+          target: toState,
+          sourceHandle: 'right',
+          targetHandle: 'left-in',
+          type: 'transitionEdge',
+          selected: selectedTransitions.has(id),
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            color: '#4F6EF7',
+            width: 14,
+            height: 14,
+          },
+          data: {
+            condition,
+            mealyOutputs,
+            geometry: transitionGeometry(from, to, center, lane, loop),
+            onEdit: setEditTransitionId,
+          },
+        },
+      ]
     })
   }, [transitions, states, selectedTransitions])
 
@@ -143,13 +184,23 @@ export default function FSMDiagramCanvas({ showLabel }: { showLabel: boolean }) 
     if (source && target) setDraft({ fromState: source, toState: target })
   }, [])
 
-  const onDelete = useCallback<OnDelete>(({ nodes, edges }) => {
-    removeElements(nodes.map((node) => node.id), edges.map((edge) => edge.id))
-  }, [removeElements])
+  const onDelete = useCallback<OnDelete>(
+    ({ nodes, edges }) => {
+      removeElements(
+        nodes.map((node) => node.id),
+        edges.map((edge) => edge.id)
+      )
+    },
+    [removeElements]
+  )
 
   return (
     <div id="fsm-diagram-canvas" className="relative h-full w-full bg-bg">
-      {showLabel && <div className="absolute left-4 top-3 z-10 rounded border border-border-theme bg-surface px-2 py-1 text-xs text-text-secondary">State Diagram</div>}
+      {showLabel && (
+        <div className="absolute left-4 top-3 z-10 rounded border border-border-theme bg-surface px-2 py-1 text-xs text-text-secondary">
+          State Diagram
+        </div>
+      )}
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -169,9 +220,13 @@ export default function FSMDiagramCanvas({ showLabel }: { showLabel: boolean }) 
         <Background color="var(--grid-line)" gap={20} size={1} />
         <Controls className="!bg-surface !border-border-theme !rounded !shadow-md" />
         {states.length > 1 && (
-          <MiniMap nodeColor="var(--accent)" maskColor="color-mix(in srgb, var(--surface-elevated) 65%, transparent)"
-            maskStrokeColor="var(--border)" maskStrokeWidth={2}
-            className="!bg-surface !border-border-theme !rounded !shadow-md" />
+          <MiniMap
+            nodeColor="var(--accent)"
+            maskColor="color-mix(in srgb, var(--surface-elevated) 65%, transparent)"
+            maskStrokeColor="var(--border)"
+            maskStrokeWidth={2}
+            className="!bg-surface !border-border-theme !rounded !shadow-md"
+          />
         )}
       </ReactFlow>
 
@@ -188,7 +243,10 @@ export default function FSMDiagramCanvas({ showLabel }: { showLabel: boolean }) 
         <EditTransitionModal
           transitionId={editTransitionId}
           draft={draft}
-          onClose={() => { setDraft(null); setEditTransitionId(null) }}
+          onClose={() => {
+            setDraft(null)
+            setEditTransitionId(null)
+          }}
         />
       )}
     </div>

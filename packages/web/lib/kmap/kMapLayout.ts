@@ -32,7 +32,11 @@ export function getGrayOrder(numBits: number): number[] {
  * Get the minterm number at grid position (rowIdx, colIdx) for a 2/3/4-var map.
  * rowIdx / colIdx are 0-based display indices.
  */
-export function getMintermAt(rowIdx: number, colIdx: number, numVars: 2 | 3 | 4): number {
+export function getMintermAt(
+  rowIdx: number,
+  colIdx: number,
+  numVars: 2 | 3 | 4
+): number {
   const { colBits } = getGridConfig(numVars)
   const rowGray = rowIdx ^ (rowIdx >> 1)
   const colGray = colIdx ^ (colIdx >> 1)
@@ -43,7 +47,11 @@ export function getMintermAt(rowIdx: number, colIdx: number, numVars: 2 | 3 | 4)
  * Get the minterm for a 5-var map cell.
  * The fifth variable is the least significant truth-table bit.
  */
-export function getMintermAt5(rowIdx: number, colIdx: number, half: 0 | 1): number {
+export function getMintermAt5(
+  rowIdx: number,
+  colIdx: number,
+  half: 0 | 1
+): number {
   return (getMintermAt(rowIdx, colIdx, 4) << 1) | half
 }
 
@@ -62,10 +70,16 @@ export function getGridPosition(
   let row = 0
   let col = 0
   for (let ri = 0; ri < numRows; ri++) {
-    if ((ri ^ (ri >> 1)) === rowVal) { row = ri; break }
+    if ((ri ^ (ri >> 1)) === rowVal) {
+      row = ri
+      break
+    }
   }
   for (let ci = 0; ci < numCols; ci++) {
-    if ((ci ^ (ci >> 1)) === colVal) { col = ci; break }
+    if ((ci ^ (ci >> 1)) === colVal) {
+      col = ci
+      break
+    }
   }
   return { row, col }
 }
@@ -74,7 +88,11 @@ export function getGridPosition(
  * Get the display grid position + half for a 5-var minterm (0–31).
  * half=0 → left grid (E=0), half=1 → right grid (E=1)
  */
-export function getGridPosition5(minterm: number): { row: number; col: number; half: 0 | 1 } {
+export function getGridPosition5(minterm: number): {
+  row: number
+  col: number
+  half: 0 | 1
+} {
   return { ...getGridPosition(minterm >> 1, 4), half: (minterm & 1) as 0 | 1 }
 }
 
@@ -84,7 +102,10 @@ export function getGridPosition5(minterm: number): { row: number; col: number; h
  * Convert cell minterm indices into 1–4 GroupRects for SVG rendering.
  * Handles edge-wrapping and corner-wrapping groups.
  */
-export function getGroupRects(cells: number[], numVars: 2 | 3 | 4): GroupRect[] {
+export function getGroupRects(
+  cells: number[],
+  numVars: 2 | 3 | 4
+): GroupRect[] {
   if (cells.length === 0) return []
 
   const { numRows, numCols } = getGridConfig(numVars)
@@ -101,22 +122,44 @@ export function getGroupRects(cells: number[], numVars: 2 | 3 | 4): GroupRect[] 
   const colMax = cols[cols.length - 1] ?? 0
 
   if (!rowsWrap && !colsWrap) {
-    return [{ rowStart: rowMin, rowEnd: rowMax, colStart: colMin, colEnd: colMax }]
+    return [
+      { rowStart: rowMin, rowEnd: rowMax, colStart: colMin, colEnd: colMax },
+    ]
   }
 
   if (rowsWrap && !colsWrap) {
     const [loPart, hiPart] = splitWrapping(rows)
     return [
-      { rowStart: hiPart[0] ?? 0, rowEnd: hiPart[hiPart.length - 1] ?? 0, colStart: colMin, colEnd: colMax },
-      { rowStart: loPart[0] ?? 0, rowEnd: loPart[loPart.length - 1] ?? 0, colStart: colMin, colEnd: colMax },
+      {
+        rowStart: hiPart[0] ?? 0,
+        rowEnd: hiPart[hiPart.length - 1] ?? 0,
+        colStart: colMin,
+        colEnd: colMax,
+      },
+      {
+        rowStart: loPart[0] ?? 0,
+        rowEnd: loPart[loPart.length - 1] ?? 0,
+        colStart: colMin,
+        colEnd: colMax,
+      },
     ]
   }
 
   if (!rowsWrap && colsWrap) {
     const [loPart, hiPart] = splitWrapping(cols)
     return [
-      { rowStart: rowMin, rowEnd: rowMax, colStart: hiPart[0] ?? 0, colEnd: hiPart[hiPart.length - 1] ?? 0 },
-      { rowStart: rowMin, rowEnd: rowMax, colStart: loPart[0] ?? 0, colEnd: loPart[loPart.length - 1] ?? 0 },
+      {
+        rowStart: rowMin,
+        rowEnd: rowMax,
+        colStart: hiPart[0] ?? 0,
+        colEnd: hiPart[hiPart.length - 1] ?? 0,
+      },
+      {
+        rowStart: rowMin,
+        rowEnd: rowMax,
+        colStart: loPart[0] ?? 0,
+        colEnd: loPart[loPart.length - 1] ?? 0,
+      },
     ]
   }
 
@@ -142,10 +185,14 @@ export function getGroupRects(cells: number[], numVars: 2 | 3 | 4): GroupRect[] 
  * Returns rects per half-map (each with a `half` property 0|1).
  * Groups that span both halves produce rects in both.
  */
-export function getGroupRects5(cells: number[]): (GroupRect & { half: 0 | 1 })[] {
+export function getGroupRects5(
+  cells: number[]
+): (GroupRect & { half: 0 | 1 })[] {
   const halves = [0, 1] as const
   return halves.flatMap((half) => {
-    const innerCells = cells.filter((minterm) => (minterm & 1) === half).map((minterm) => minterm >> 1)
+    const innerCells = cells
+      .filter((minterm) => (minterm & 1) === half)
+      .map((minterm) => minterm >> 1)
     return getGroupRects(innerCells, 4).map((rect) => ({ ...rect, half }))
   })
 }

@@ -80,7 +80,10 @@ function getAccountDeletedEmailHtml(): string {
 </html>`
 }
 
-async function removeAvatars(admin: NonNullable<ReturnType<typeof createAdminClient>>, userId: string) {
+async function removeAvatars(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  userId: string
+) {
   const { data: buckets, error } = await admin.storage.listBuckets()
   if (error) throw error
   if (!buckets?.some((bucket) => bucket.name === 'avatars')) return
@@ -89,13 +92,19 @@ async function removeAvatars(admin: NonNullable<ReturnType<typeof createAdminCli
   const pageSize = 100
   const paths: string[] = []
   for (let offset = 0; ; offset += pageSize) {
-    const { data, error: listError } = await avatars.list(userId, { limit: pageSize, offset, sortBy: { column: 'name', order: 'asc' } })
+    const { data, error: listError } = await avatars.list(userId, {
+      limit: pageSize,
+      offset,
+      sortBy: { column: 'name', order: 'asc' },
+    })
     if (listError) throw listError
     for (const file of data ?? []) paths.push(`${userId}/${file.name}`)
     if (!data || data.length < pageSize) break
   }
   for (let offset = 0; offset < paths.length; offset += pageSize) {
-    const { error: removeError } = await avatars.remove(paths.slice(offset, offset + pageSize))
+    const { error: removeError } = await avatars.remove(
+      paths.slice(offset, offset + pageSize)
+    )
     if (removeError) throw removeError
   }
 }
@@ -116,7 +125,8 @@ async function sendDeletionConfirmation(email: string | undefined) {
         html: getAccountDeletedEmailHtml(),
       }),
     })
-    if (!response.ok) console.warn('Account deletion email failed:', response.status)
+    if (!response.ok)
+      console.warn('Account deletion email failed:', response.status)
   } catch (error) {
     console.warn('Account deletion email failed:', error)
   }
@@ -125,24 +135,47 @@ async function sendDeletionConfirmation(email: string | undefined) {
 export async function POST() {
   try {
     const supabase = await createServerSupabaseClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError || !user) return NextResponse.json({ error: 'Sign in to delete your account.' }, { status: 401 })
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+    if (authError || !user)
+      return NextResponse.json(
+        { error: 'Sign in to delete your account.' },
+        { status: 401 }
+      )
 
     const admin = createAdminClient()
-    if (!admin) return NextResponse.json({ error: 'Account deletion is unavailable. Please contact support.' }, { status: 503 })
-    const { data: ready, error: preflightError } = await admin.rpc('klyro_delete_account', {
-      target_user_id: user.id, check_only: true,
-    })
+    if (!admin)
+      return NextResponse.json(
+        { error: 'Account deletion is unavailable. Please contact support.' },
+        { status: 503 }
+      )
+    const { data: ready, error: preflightError } = await admin.rpc(
+      'klyro_delete_account',
+      {
+        target_user_id: user.id,
+        check_only: true,
+      }
+    )
     if (preflightError || !ready) {
       console.error('Account deletion preflight failed:', preflightError)
-      return NextResponse.json({ error: 'Account deletion is unavailable. Please contact support.' }, { status: 503 })
+      return NextResponse.json(
+        { error: 'Account deletion is unavailable. Please contact support.' },
+        { status: 503 }
+      )
     }
 
     await removeAvatars(admin, user.id)
-    const { data: deleted, error } = await admin.rpc('klyro_delete_account', { target_user_id: user.id })
+    const { data: deleted, error } = await admin.rpc('klyro_delete_account', {
+      target_user_id: user.id,
+    })
     if (error || !deleted) {
       console.error('Account deletion transaction failed:', error)
-      return NextResponse.json({ error: 'Could not delete your account. Please try again.' }, { status: 500 })
+      return NextResponse.json(
+        { error: 'Could not delete your account. Please try again.' },
+        { status: 500 }
+      )
     }
 
     try {
@@ -151,9 +184,15 @@ export async function POST() {
       console.warn('Could not clear the account session:', error)
     }
     await sendDeletionConfirmation(user.email)
-    return NextResponse.json({ success: true, message: 'Account successfully deleted.' })
+    return NextResponse.json({
+      success: true,
+      message: 'Account successfully deleted.',
+    })
   } catch (error) {
     console.error('Account deletion failed:', error)
-    return NextResponse.json({ error: 'Could not delete your account. Please try again.' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Could not delete your account. Please try again.' },
+      { status: 500 }
+    )
   }
 }

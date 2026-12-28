@@ -4,12 +4,12 @@ import { useSearchParams } from 'next/navigation'
 
 // Module display metadata
 const MODULE_META: Record<string, { label: string; icon: string }> = {
-  'board':              { label: 'Board',          icon: '⬛' },
-  'k-map-visualiser':   { label: 'K-Map Visualiser', icon: '◼' },
-  'fsm':                { label: 'FSM Editor',     icon: '◈' },
-  'pld':                { label: 'PLD Designer',   icon: '▦' },
-  'hdl':                { label: 'HDL Editor',     icon: '</>' },
-  'learn':              { label: 'Learn',          icon: '📖' },
+  board: { label: 'Board', icon: '⬛' },
+  'k-map-visualiser': { label: 'K-Map Visualiser', icon: '◼' },
+  fsm: { label: 'FSM Editor', icon: '◈' },
+  pld: { label: 'PLD Designer', icon: '▦' },
+  hdl: { label: 'HDL Editor', icon: '</>' },
+  learn: { label: 'Learn', icon: '📖' },
 }
 
 interface ModuleTransitionOverlayProps {
@@ -32,7 +32,7 @@ export default function ModuleTransitionOverlay({
       onSettled()
     }
     prevPendingRef.current = pendingModule
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
   if (!pendingModule) return null
@@ -61,11 +61,8 @@ export default function ModuleTransitionOverlay({
         <span className="text-sm font-bold text-text-primary tracking-wide">
           {meta.label}
         </span>
-        <span className="text-xs text-neutral-500">
-          Loading module...
-        </span>
+        <span className="text-xs text-neutral-500">Loading module...</span>
       </div>
     </div>
   )
 }
-

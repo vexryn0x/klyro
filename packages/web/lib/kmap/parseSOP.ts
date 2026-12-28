@@ -3,12 +3,17 @@ export interface SOPLiteral {
   inverted: boolean
 }
 
-type ParsedSOP = { terms: SOPLiteral[][]; error?: never } | { terms?: never; error: string }
+type ParsedSOP =
+  { terms: SOPLiteral[][]; error?: never } | { terms?: never; error: string }
 
 /** An empty product is 1, and an empty sum is 0. */
-export function parseSOP(expression: string, variableNames: string[]): ParsedSOP {
+export function parseSOP(
+  expression: string,
+  variableNames: string[]
+): ParsedSOP {
   const names = variableNames.map((name) => name.toUpperCase())
-  if (new Set(names).size !== names.length) return { error: 'Each variable needs a unique name.' }
+  if (new Set(names).size !== names.length)
+    return { error: 'Each variable needs a unique name.' }
   const terms: SOPLiteral[][] = []
 
   for (const rawTerm of expression.toUpperCase().split('+')) {
@@ -24,7 +29,7 @@ export function parseSOP(expression: string, variableNames: string[]): ParsedSOP
     let contradictory = false
     for (const chunk of term.split(/\s*·\s*|\s+/)) {
       const exact = names.indexOf(chunk.replace(/'$/, ''))
-      const tokens = exact >= 0 ? [chunk] : chunk.match(/[A-Z]'?/g) ?? []
+      const tokens = exact >= 0 ? [chunk] : (chunk.match(/[A-Z]'?/g) ?? [])
       if (!tokens.length || tokens.join('') !== chunk) {
         return { error: `Invalid product term: ${term}.` }
       }
@@ -33,11 +38,15 @@ export function parseSOP(expression: string, variableNames: string[]): ParsedSOP
         const name = inverted ? token.slice(0, -1) : token
         const varIndex = names.indexOf(name)
         if (varIndex < 0) return { error: `Unknown variable: ${name}.` }
-        if (literals.has(varIndex) && literals.get(varIndex) !== inverted) contradictory = true
+        if (literals.has(varIndex) && literals.get(varIndex) !== inverted)
+          contradictory = true
         literals.set(varIndex, inverted)
       }
     }
-    if (!contradictory) terms.push(Array.from(literals, ([varIndex, inverted]) => ({ varIndex, inverted })))
+    if (!contradictory)
+      terms.push(
+        Array.from(literals, ([varIndex, inverted]) => ({ varIndex, inverted }))
+      )
   }
 
   return { terms: terms.some((term) => term.length === 0) ? [[]] : terms }

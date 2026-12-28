@@ -66,4 +66,3 @@ export const isUnknown = (s: Signal): boolean => s.value === 'X'
 
 /** Checks if a signal is in high impedance / tri-state floating ('Z') */
 export const isHighZ = (s: Signal): boolean => s.value === 'Z'
-

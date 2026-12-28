@@ -92,28 +92,39 @@ export function deserializeBoardState(raw: SavedBoardState): {
   inputStates: Record<string, boolean>
   isPowerOn: boolean
 } {
-  const defaultSlots: ICSlot[] = Array.from({ length: TOTAL_DEFAULT_SLOTS }, (_, i) => ({
-    slotId: `slot-${i + 1}`,
-    icDefinition: null,
-    isSelected: false,
-  }))
-  const slotMap = new Map((Array.isArray(raw.icSlots) ? raw.icSlots : []).map((s) => [s.slotId, s]))
+  const defaultSlots: ICSlot[] = Array.from(
+    { length: TOTAL_DEFAULT_SLOTS },
+    (_, i) => ({
+      slotId: `slot-${i + 1}`,
+      icDefinition: null,
+      isSelected: false,
+    })
+  )
+  const slotMap = new Map(
+    (Array.isArray(raw.icSlots) ? raw.icSlots : []).map((s) => [s.slotId, s])
+  )
   const icSlots: ICSlot[] = defaultSlots.map((ds) => {
     const found = slotMap.get(ds.slotId)
     return found
-      ? { slotId: found.slotId, icDefinition: found.icDefinition, isSelected: false }
+      ? {
+          slotId: found.slotId,
+          icDefinition: found.icDefinition,
+          isSelected: false,
+        }
       : ds
   })
-  const edges: Edge[] = (Array.isArray(raw.edges) ? raw.edges : []).map((e) => ({
-    id: e.id,
-    source: e.source,
-    sourceHandle: e.sourceHandle,
-    target: e.target,
-    targetHandle: e.targetHandle,
-    type: 'signal',
-    animated: false,
-    data: { signalState: 'unconnected' },
-  }))
+  const edges: Edge[] = (Array.isArray(raw.edges) ? raw.edges : []).map(
+    (e) => ({
+      id: e.id,
+      source: e.source,
+      sourceHandle: e.sourceHandle,
+      target: e.target,
+      targetHandle: e.targetHandle,
+      type: 'signal',
+      animated: false,
+      data: { signalState: 'unconnected' },
+    })
+  )
   return {
     icSlots,
     edges,
@@ -121,4 +132,3 @@ export function deserializeBoardState(raw: SavedBoardState): {
     isPowerOn: raw.isPowerOn ?? true,
   }
 }
-

@@ -15,7 +15,6 @@ export default function ChangePasswordConfirmModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 select-none animate-in fade-in duration-200">
       <div className="w-full max-w-md bg-white dark:bg-[#141414] border border-neutral-300 dark:border-neutral-800 rounded-2xl p-6 shadow-2xl flex flex-col items-center text-center gap-5">
-        
         {/* Success Icon */}
         <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/10">
           <CheckCircle2 className="w-7 h-7" />
@@ -27,7 +26,8 @@ export default function ChangePasswordConfirmModal({
             Password Changed Successfully
           </h2>
           <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-sm">
-            Your account credentials have been updated. You can now use your new password on all your devices.
+            Your account credentials have been updated. You can now use your new
+            password on all your devices.
           </p>
         </div>
 
@@ -48,9 +48,7 @@ export default function ChangePasswordConfirmModal({
             Return to Home
           </Link>
         </div>
-
       </div>
     </div>
   )
 }
-

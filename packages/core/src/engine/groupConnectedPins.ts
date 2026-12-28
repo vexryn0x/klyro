@@ -1,5 +1,8 @@
 /** Joins wire endpoints into nets, including wires that share a sink or a driver. */
-export function groupConnectedPins<Pin>(wires: readonly (readonly Pin[])[], keyOf: (pin: Pin) => string): Pin[][] {
+export function groupConnectedPins<Pin>(
+  wires: readonly (readonly Pin[])[],
+  keyOf: (pin: Pin) => string
+): Pin[][] {
   const parents = new Map<string, string>()
   const pins = new Map<string, Pin>()
 

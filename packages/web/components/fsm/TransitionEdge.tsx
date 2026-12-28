@@ -1,10 +1,6 @@
 'use client'
 import React from 'react'
-import {
-  BaseEdge,
-  EdgeLabelRenderer,
-  type EdgeProps,
-} from '@xyflow/react'
+import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
 import { useFSMStore } from '@/stores/useFSMStore'
 
 interface TransitionEdgeData {

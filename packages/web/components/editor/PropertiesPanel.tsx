@@ -25,7 +25,7 @@ export default function PropertiesPanel() {
   const pins = (chipDef?.pins || []).map((pin) => {
     const rawState =
       isPowerOn && chipNodeId
-        ? pinSignals[chipNodeId]?.[`pin-${pin.number}`] ?? 'unconnected'
+        ? (pinSignals[chipNodeId]?.[`pin-${pin.number}`] ?? 'unconnected')
         : 'unconnected'
 
     return {
@@ -57,10 +57,5 @@ export default function PropertiesPanel() {
     }
   }
 
-  return (
-    <PropertiesPanelClient
-      selected={selected}
-      onRemove={handleRemove}
-    />
-  )
+  return <PropertiesPanelClient selected={selected} onRemove={handleRemove} />
 }

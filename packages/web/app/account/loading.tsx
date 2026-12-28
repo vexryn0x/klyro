@@ -1,5 +1,4 @@
 export default function AccountLoading() {
-
   return (
     <div className="w-full min-h-[calc(100vh-6rem)] flex flex-col items-center justify-center gap-4 bg-(--background)">
       <div className="relative w-12 h-12">
@@ -23,4 +22,3 @@ export default function AccountLoading() {
     </div>
   )
 }
-

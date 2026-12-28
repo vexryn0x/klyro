@@ -6,5 +6,3 @@ const rawVersion = pkg.version || process.env.NEXT_PUBLIC_VERSION || '0.5.0'
 export const APP_VERSION = rawVersion.startsWith('v')
   ? rawVersion
   : `v${rawVersion}`
-
-

@@ -63,7 +63,8 @@ export default function BuildCircuitModal({
 
         {/* Statement */}
         <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-          Your current board already has an active circuit. Would you like to overwrite the existing board or create a new project for this circuit?
+          Your current board already has an active circuit. Would you like to
+          overwrite the existing board or create a new project for this circuit?
         </p>
 
         {/* Options */}
