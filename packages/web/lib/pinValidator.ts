@@ -1,5 +1,5 @@
 import type { Connection, Edge } from '@xyflow/react'
-import { compileBoardNets, findBoardIC, isBoardDriver } from './boardNets'
+import { compileBoardNets, findBoardIC, isBoardDriver } from '@klyro/core'
 export interface PinInfo {
   nodeId: string
   handleId: string
