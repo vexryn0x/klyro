@@ -137,8 +137,8 @@ export function resolveHandlePosition(
 
     if (handleId && handleId.startsWith('pin-')) {
       const pinNum = parseInt(handleId.replace('pin-', ''), 10)
-      let rowIndex = 0
-      let sideIsLeft = true
+      let rowIndex: number
+      let sideIsLeft: boolean
       if (pinNum <= 10) {
         sideIsLeft = true
         rowIndex = pinNum - 1
@@ -293,7 +293,7 @@ function planEdgeTopology(
     edge.target,
     edge.targetHandle ?? null
   )
-  let topology: PlannedEdge['topology'] = 'TOP_CORRIDOR'
+  let topology: PlannedEdge['topology']
   let channelS = sourceInfo.channelIndex
   let channelT = targetInfo.channelIndex
   const isSourcePanel =
@@ -488,7 +488,7 @@ export function computeManhattanDetails(
   const trackXS = getChannelTrackX(channelS, currentPlan.id)
   const trackXT = getChannelTrackX(channelT, currentPlan.id)
 
-  let rawWaypoints: Point[] = []
+  let rawWaypoints: Point[]
 
   if (topology === 'INTRA_CHANNEL') {
     rawWaypoints = [
