@@ -1,5 +1,6 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState } from 'react'
 import {
   Calendar,
@@ -82,7 +83,7 @@ export default function MainSection({ user, profile, circuits }: Props) {
     projectId: c.project_id,
   }))
 
-  async function handleSaveProfile(e: React.FormEvent) {
+  async function handleSaveProfile(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setSavingProfile(true)
     NProgress.start()

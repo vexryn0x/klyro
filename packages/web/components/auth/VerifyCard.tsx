@@ -1,5 +1,6 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -234,7 +235,7 @@ export default function VerifyCard({ type, email, message }: VerifyCardProps) {
   const displayDescription = message || config.description
 
   // Handle OTP verification (supports 6 to 8 digits)
-  async function handleVerifyOtp(e?: React.FormEvent) {
+  async function handleVerifyOtp(e?: ReactSubmitEvent<HTMLFormElement>) {
     if (e) e.preventDefault()
     const trimmed = otpCode.trim()
     if (!email || trimmed.length < 6 || trimmed.length > 8) return

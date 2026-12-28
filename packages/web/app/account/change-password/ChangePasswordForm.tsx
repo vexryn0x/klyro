@@ -1,5 +1,6 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -142,7 +143,7 @@ export default function ChangePasswordForm({
   const isMatch = newPassword.length > 0 && newPassword === confirmPassword
   const isFormValid = isLengthValid && isMatch
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
 

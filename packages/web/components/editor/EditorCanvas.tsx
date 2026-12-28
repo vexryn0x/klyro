@@ -1,4 +1,8 @@
 'use client'
+import type {
+  DragEvent as ReactDragEvent,
+  MouseEvent as ReactMouseEvent,
+} from 'react'
 import { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
   ReactFlow,
@@ -102,7 +106,7 @@ function Canvas() {
   }, [isPowerOn, isClockRunning, selectedFrequency])
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null)
   const handleDrop = useCallback(
-    (e: React.DragEvent) => {
+    (e: ReactDragEvent<HTMLDivElement>) => {
       e.preventDefault()
       const part = e.dataTransfer.getData('ic-part')
       if (!part) return
@@ -124,7 +128,7 @@ function Canvas() {
     },
     [selectedSlotId, icSlots, assignIC]
   )
-  const handleDragOver = useCallback((e: React.DragEvent) => {
+  const handleDragOver = useCallback((e: ReactDragEvent<HTMLDivElement>) => {
     e.preventDefault()
   }, [])
   const boardNodes: Node[] = useMemo(
@@ -423,7 +427,7 @@ function Canvas() {
     [icSlots, edges, setEdges]
   )
   const onEdgeClick = useCallback(
-    (_: React.MouseEvent, edge: Edge) => {
+    (_: ReactMouseEvent, edge: Edge) => {
       if (activeTool === 'delete') {
         setEdges(edgesRef.current.filter((e) => e.id !== edge.id))
         setSelectedEdge(null)

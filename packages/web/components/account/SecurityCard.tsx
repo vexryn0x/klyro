@@ -1,5 +1,6 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState } from 'react'
 import {
   Mail,
@@ -79,7 +80,7 @@ export default function SecurityCard({ user }: SecurityCardProps) {
   const [sessionsSuccess, setSessionsSuccess] = useState<string | null>(null)
 
   // 1. Handle Email Update
-  async function handleEmailUpdate(e: React.FormEvent) {
+  async function handleEmailUpdate(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setEmailError(null)
     setEmailSuccess(null)
@@ -127,7 +128,9 @@ export default function SecurityCard({ user }: SecurityCardProps) {
   }
 
   // 2. Handle Password Change Verification Email Dispatch
-  async function handlePasswordVerificationRequest(e: React.FormEvent) {
+  async function handlePasswordVerificationRequest(
+    e: ReactSubmitEvent<HTMLFormElement>
+  ) {
     e.preventDefault()
     setPasswordError(null)
     setPasswordSuccess(null)

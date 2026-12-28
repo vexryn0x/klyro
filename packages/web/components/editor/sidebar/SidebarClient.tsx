@@ -1,4 +1,5 @@
 'use client'
+import type { ReactNode } from 'react'
 import { useState, useMemo } from 'react'
 import {
   Search,
@@ -46,7 +47,7 @@ export default function SidebarClient() {
   function toggleGroup(cat: string) {
     setOpenGroups((prev) => ({ ...prev, [cat]: !prev[cat] }))
   }
-  const tools: { id: EditorTool; icon: React.ReactNode; label: string }[] = [
+  const tools: { id: EditorTool; icon: ReactNode; label: string }[] = [
     { id: 'select', icon: <MousePointer2 size={18} />, label: 'Select (V)' },
     { id: 'wire', icon: <Zap size={18} />, label: 'Wire (W)' },
     { id: 'pan', icon: <Hand size={18} />, label: 'Pan (H)' },
