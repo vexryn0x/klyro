@@ -26,6 +26,13 @@
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0"
   },
+  "pnpm": {
+    "overrides": {
+      "eslint@9.39.5>cross-spawn": "7.1.2",
+      "next@15.5.31>postcss": "8.5.35",
+      "semver@7": "7.8.6"
+    }
+  },
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=9.1.0"
