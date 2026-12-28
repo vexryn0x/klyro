@@ -1,5 +1,9 @@
 'use client'
 
+import type {
+  MouseEvent as ReactMouseEvent,
+  SubmitEvent as ReactSubmitEvent,
+} from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -56,7 +60,7 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
   }, [])
 
   // 1. Handle Password Sign-In
-  async function handlePasswordSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handlePasswordSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true)
     NProgress.start()
@@ -82,7 +86,7 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
   }
 
   // 2. Handle Dispatching OTP Code & Magic Link
-  async function handleSendOtp(e?: React.FormEvent) {
+  async function handleSendOtp(e?: ReactMouseEvent<HTMLButtonElement>) {
     if (e) e.preventDefault()
     const trimmed = email.trim()
     if (!trimmed) {
@@ -125,7 +129,7 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
   }
 
   // 3. Handle Verifying OTP Code (supports 6 to 8 digits)
-  async function handleVerifyOtp(e: React.FormEvent) {
+  async function handleVerifyOtp(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const trimmedEmail = email.trim()
     const trimmedCode = otpCode.trim()

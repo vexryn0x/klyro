@@ -1,5 +1,6 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -63,7 +64,7 @@ export default function SignupForm() {
         : 'Passwords do not match'
       : null
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
 
     // Touch all fields to reveal any remaining errors

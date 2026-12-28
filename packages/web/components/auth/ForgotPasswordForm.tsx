@@ -1,5 +1,6 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState } from 'react'
 import Link from 'next/link'
 import {
@@ -21,7 +22,7 @@ export default function ForgotPasswordForm() {
   const [success, setSuccess] = useState<string | null>(null)
   const cooldown = useCooldown('forgot_password', 60)
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const trimmed = email.trim()
     if (!trimmed) {

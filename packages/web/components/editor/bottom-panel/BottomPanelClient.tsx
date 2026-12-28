@@ -1,4 +1,5 @@
 'use client'
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import { useState, useRef, useCallback } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import WaveformViewer from './WaveformViewer'
@@ -40,7 +41,7 @@ export default function BottomPanelClient({
   const { clearWaveform } = useBoardStore()
   const containerRef = useRef<HTMLDivElement>(null)
   const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
+    (e: ReactMouseEvent<HTMLDivElement>) => {
       e.preventDefault()
       setIsDragging(true)
       const startY = e.clientY
