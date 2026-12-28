@@ -174,6 +174,22 @@ Bug fixes should include a regression test where practical.
 Changes to simulation behavior should include tests covering
 the relevant truth tables, signal states, or clock transitions.
 
+### Formatting
+
+Klyro uses Prettier for consistent code formatting.
+
+Format the repository:
+
+```sh
+pnpm format
+```
+
+Check formatting without modifying files:
+
+```sh
+pnpm format:check
+```
+
 ## Pull requests
 
 A pull request should:
