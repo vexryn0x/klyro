@@ -40,6 +40,7 @@
     "supabase": "^2.122.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.4.0",
-    "vitest": "^1.6.1"
+    "vite": "6.4.6",
+    "vitest": "^4.1.12"
   }
 }
