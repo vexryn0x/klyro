@@ -53,4 +53,3 @@ export function useCooldown(key: string, defaultDuration = 60) {
     startCooldown,
   }
 }
-

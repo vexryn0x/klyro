@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { getGridPosition5, getGroupRects5, getMintermAt5 } from '@/lib/kmap/kMapLayout'
+import {
+  getGridPosition5,
+  getGroupRects5,
+  getMintermAt5,
+} from '@/lib/kmap/kMapLayout'
 
 describe('five-variable K-map layout', () => {
   it('uses the fifth truth-table bit to choose the half and preserves Gray code', () => {
@@ -17,6 +21,8 @@ describe('five-variable K-map layout', () => {
     const wholeHalf = { rowStart: 0, rowEnd: 3, colStart: 0, colEnd: 3 }
     const evenMinterms = Array.from({ length: 16 }, (_, i) => i * 2)
     expect(getGroupRects5(evenMinterms)).toEqual([{ ...wholeHalf, half: 0 }])
-    expect(getGroupRects5(evenMinterms.map((minterm) => minterm + 1))).toEqual([{ ...wholeHalf, half: 1 }])
+    expect(getGroupRects5(evenMinterms.map((minterm) => minterm + 1))).toEqual([
+      { ...wholeHalf, half: 1 },
+    ])
   })
 })

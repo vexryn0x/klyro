@@ -10,7 +10,11 @@ interface EditTransitionModalProps {
   onClose: () => void
 }
 
-export default function EditTransitionModal({ transitionId, draft, onClose }: EditTransitionModalProps) {
+export default function EditTransitionModal({
+  transitionId,
+  draft,
+  onClose,
+}: EditTransitionModalProps) {
   const transitions = useFSMStore((s) => s.transitions)
   const states = useFSMStore((s) => s.states)
   const inputs = useFSMStore((s) => s.inputs)
@@ -21,10 +25,14 @@ export default function EditTransitionModal({ transitionId, draft, onClose }: Ed
   const removeTransition = useFSMStore((s) => s.removeTransition)
 
   const transition = transitions.find((t) => t.id === transitionId)
-  const fromState = states.find((s) => s.id === (transition ?? draft)?.fromState)
+  const fromState = states.find(
+    (s) => s.id === (transition ?? draft)?.fromState
+  )
   const toState = states.find((s) => s.id === (transition ?? draft)?.toState)
 
-  const [condition, setCondition] = useState(draft && inputs[0] ? `${inputs[0]}=1` : '1')
+  const [condition, setCondition] = useState(
+    draft && inputs[0] ? `${inputs[0]}=1` : '1'
+  )
   const [conditionError, setConditionError] = useState(false)
   const [mealyOutputs, setMealyOutputs] = useState<Record<string, 0 | 1>>({})
 
@@ -37,10 +45,14 @@ export default function EditTransitionModal({ transitionId, draft, onClose }: Ed
   }, [transition])
 
   if (!transition && !draft) return null
-  const earlier = transition ? transitions.slice(0, transitions.indexOf(transition)) : transitions
-  const shadowed = earlier.some((edge) => edge.fromState === (transition ?? draft)?.fromState &&
-    parseFSMCondition(edge.condition, inputs)?.kind === 'always')
-
+  const earlier = transition
+    ? transitions.slice(0, transitions.indexOf(transition))
+    : transitions
+  const shadowed = earlier.some(
+    (edge) =>
+      edge.fromState === (transition ?? draft)?.fromState &&
+      parseFSMCondition(edge.condition, inputs)?.kind === 'always'
+  )
 
   function handleSave() {
     const parsed = parseFSMCondition(condition, inputs)
@@ -49,8 +61,10 @@ export default function EditTransitionModal({ transitionId, draft, onClose }: Ed
       return
     }
     const expression = condition.trim() || '1'
-    if (transitionId) updateTransition(transitionId, { condition: expression, mealyOutputs })
-    if (draft) addTransition(draft.fromState, draft.toState, expression, mealyOutputs)
+    if (transitionId)
+      updateTransition(transitionId, { condition: expression, mealyOutputs })
+    if (draft)
+      addTransition(draft.fromState, draft.toState, expression, mealyOutputs)
     onClose()
   }
 
@@ -65,7 +79,9 @@ export default function EditTransitionModal({ transitionId, draft, onClose }: Ed
       <div className="bg-surface border border-border-theme rounded-lg shadow-xl w-full max-w-sm p-5 font-mono">
         <div className="flex items-center justify-between border-b border-border-theme pb-3 mb-4">
           <div>
-            <h2 className="text-sm font-bold text-text-primary">{draft ? 'Add Transition' : 'Edit Transition'}</h2>
+            <h2 className="text-sm font-bold text-text-primary">
+              {draft ? 'Add Transition' : 'Edit Transition'}
+            </h2>
             <p className="text-[10px] text-text-secondary mt-0.5">
               {fromState?.name ?? 'S?'} &rarr; {toState?.name ?? 'S?'}
             </p>
@@ -81,8 +97,12 @@ export default function EditTransitionModal({ transitionId, draft, onClose }: Ed
         <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-text-secondary">Condition Expression</label>
-              <span className="text-[10px] text-neutral-500">e.g. X=1, !X, or 1</span>
+              <label className="text-xs font-semibold text-text-secondary">
+                Condition Expression
+              </label>
+              <span className="text-[10px] text-neutral-500">
+                e.g. X=1, !X, or 1
+              </span>
             </div>
             <input
               aria-label="Condition expression"
@@ -91,8 +111,18 @@ export default function EditTransitionModal({ transitionId, draft, onClose }: Ed
               placeholder="e.g. X=1"
               className="w-full h-8 px-2.5 text-xs bg-bg border border-border-theme rounded focus:border-[#4F6EF7] outline-none text-text-primary"
             />
-            {shadowed && <p className="mt-2 text-xs text-amber-500">An earlier Always transition has priority. Edit its condition to make this branch reachable.</p>}
-            {conditionError && <p role="alert" className="mt-1 text-xs text-red-400">Use defined inputs and conditions such as X=1, !X, or X &amp; !Y.</p>}
+            {shadowed && (
+              <p className="mt-2 text-xs text-amber-500">
+                An earlier Always transition has priority. Edit its condition to
+                make this branch reachable.
+              </p>
+            )}
+            {conditionError && (
+              <p role="alert" className="mt-1 text-xs text-red-400">
+                Use defined inputs and conditions such as X=1, !X, or X &amp;
+                !Y.
+              </p>
+            )}
             {/* Quick condition chips for active inputs */}
             {inputs.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-2">
@@ -160,14 +190,14 @@ export default function EditTransitionModal({ transitionId, draft, onClose }: Ed
 
         <div className="flex items-center justify-between mt-6 pt-3 border-t border-border-theme">
           {transition && (
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 transition-colors p-1"
-          >
-            <Trash2 size={14} />
-            Delete
-          </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 transition-colors p-1"
+            >
+              <Trash2 size={14} />
+              Delete
+            </button>
           )}
           <div className="ml-auto flex items-center gap-2">
             <button

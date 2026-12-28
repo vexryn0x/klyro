@@ -59,7 +59,6 @@ export default function DeleteAccountModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 select-none">
       <div className="w-full max-w-md bg-white dark:bg-[#141414] border border-red-500/30 rounded-2xl p-6 shadow-2xl flex flex-col gap-5">
-
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -86,7 +85,9 @@ export default function DeleteAccountModal({
 
         {/* Warning text */}
         <div className="p-3.5 rounded-lg bg-red-500/5 dark:bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 leading-relaxed">
-          Deleting your account will permanently erase your profile, all saved digital logic circuits, and account credentials. You will lose access immediately.
+          Deleting your account will permanently erase your profile, all saved
+          digital logic circuits, and account credentials. You will lose access
+          immediately.
         </div>
 
         {/* Input prompt */}
@@ -135,9 +136,7 @@ export default function DeleteAccountModal({
             Permanently Delete Account
           </button>
         </div>
-
       </div>
     </div>
   )
 }
-

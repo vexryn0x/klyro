@@ -146,7 +146,6 @@ describe('NetlistCompiler', () => {
     const compiled = compiler.compile({ ...circuit, wires: splitWires })
     expect(compiled.nodes).toHaveLength(1)
     expect(compiled.errors[0]?.type).toBe('short-circuit')
-
   })
 })
 

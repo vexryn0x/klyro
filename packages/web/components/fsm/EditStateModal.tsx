@@ -8,7 +8,10 @@ interface EditStateModalProps {
   onClose: () => void
 }
 
-export default function EditStateModal({ stateId, onClose }: EditStateModalProps) {
+export default function EditStateModal({
+  stateId,
+  onClose,
+}: EditStateModalProps) {
   const states = useFSMStore((s) => s.states)
   const outputs = useFSMStore((s) => s.outputs)
   const machineType = useFSMStore((s) => s.machineType)
@@ -65,7 +68,9 @@ export default function EditStateModal({ stateId, onClose }: EditStateModalProps
 
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-text-secondary block mb-1">State Name</label>
+            <label className="text-xs font-semibold text-text-secondary block mb-1">
+              State Name
+            </label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -82,7 +87,10 @@ export default function EditStateModal({ stateId, onClose }: EditStateModalProps
               onChange={(e) => setIsInitial(e.target.checked)}
               className="accent-[#4F6EF7] rounded"
             />
-            <label htmlFor="initial-state-chk" className="text-xs text-text-secondary select-none cursor-pointer">
+            <label
+              htmlFor="initial-state-chk"
+              className="text-xs text-text-secondary select-none cursor-pointer"
+            >
               Set as Initial / Reset State
             </label>
           </div>

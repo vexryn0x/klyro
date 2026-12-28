@@ -150,7 +150,8 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         [pin]: !s.clockStates[pin],
       },
     })),
-  setFrequency: (freq) => set({ selectedFrequency: freq, isClockRunning: true }),
+  setFrequency: (freq) =>
+    set({ selectedFrequency: freq, isClockRunning: true }),
   selectSlot: (slotId) =>
     set((s) => ({
       selectedSlotId: slotId,
@@ -214,10 +215,19 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         }
       }
       function hexDigit(offset: number) {
-        const bits = Array.from({ length: 4 }, (_, index) => states[String(index + offset)] ?? 'Z')
+        const bits = Array.from(
+          { length: 4 },
+          (_, index) => states[String(index + offset)] ?? 'Z'
+        )
         if (bits.includes('X')) return 'X'
         if (bits.includes('Z')) return '–'
-        return bits.reduce<number>((value, bit, index) => value + (bit === 1 ? 1 << index : 0), 0).toString(16).toUpperCase()
+        return bits
+          .reduce<number>(
+            (value, bit, index) => value + (bit === 1 ? 1 << index : 0),
+            0
+          )
+          .toString(16)
+          .toUpperCase()
       }
       const digit1 = hexDigit(4)
       const digit2 = hexDigit(0)

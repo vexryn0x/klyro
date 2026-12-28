@@ -55,7 +55,9 @@ export function selectMinimalCover(
 
   // If essential PIs already cover all minterms, we are done
   if (remaining.length === 0) {
-    const essential = [...essentialIdxs].map((i) => primeImplicants[i] as Implicant)
+    const essential = [...essentialIdxs].map(
+      (i) => primeImplicants[i] as Implicant
+    )
     return { essential, cover: essential }
   }
 
@@ -87,7 +89,9 @@ export function selectMinimalCover(
     if (p.length < minCover.length) minCover = p
   }
 
-  const essential = [...essentialIdxs].map((i) => primeImplicants[i] as Implicant)
+  const essential = [...essentialIdxs].map(
+    (i) => primeImplicants[i] as Implicant
+  )
   const additional = minCover
     .filter((i) => !essentialIdxs.has(i))
     .map((i) => primeImplicants[i] as Implicant)
@@ -114,7 +118,8 @@ function deduplicateAndAbsorb(products: number[][]): number[][] {
   }
   return unique.filter(
     (a) =>
-      !unique.some((b) => b !== a && b.length < a.length && b.every((x) => a.includes(x)))
+      !unique.some(
+        (b) => b !== a && b.length < a.length && b.every((x) => a.includes(x))
+      )
   )
 }
-

@@ -36,7 +36,6 @@ expressions, and design finite-state machines and programmable logic.
 - **Keep and share your work** with browser drafts, signed-in project saves,
   and PNG exports for Board, K-Map, and FSM views.
 
-
 ## Try the editor
 
 Open Klyro in a desktop or laptop browser and select **Open Board** or **Open K-Map**.
@@ -100,9 +99,9 @@ production, run `pnpm build` from the repository root.
 
 ## Repository layout
 
-| Path | Contents |
-| --- | --- |
-| [`packages/web`](packages/web) | Next.js editor, Board UI, K-Map, FSM, PLD, and Supabase integration |
+| Path                             | Contents                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| [`packages/web`](packages/web)   | Next.js editor, Board UI, K-Map, FSM, PLD, and Supabase integration            |
 | [`packages/core`](packages/core) | Shared TypeScript Board simulator, IC catalog, net compiler, and PLD evaluator |
 
 ## Contributing

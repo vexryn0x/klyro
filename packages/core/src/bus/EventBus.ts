@@ -94,4 +94,3 @@ class KlyroEventBus {
  */
 export const eventBus: KlyroEventBus = new KlyroEventBus()
 export type { KlyroEventBus }
-

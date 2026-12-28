@@ -9,23 +9,10 @@ import type { Signal } from './Signal'
 
 /** Supported primitive logic gate types */
 export type GateType =
-  | 'AND'
-  | 'OR'
-  | 'NOT'
-  | 'NAND'
-  | 'NOR'
-  | 'XOR'
-  | 'XNOR'
-  | 'BUFFER'
+  'AND' | 'OR' | 'NOT' | 'NAND' | 'NOR' | 'XOR' | 'XNOR' | 'BUFFER'
 
 /** Functional role of a single physical package pin */
-export type PinFunction =
-  | 'input'
-  | 'output'
-  | 'clock'
-  | 'vcc'
-  | 'gnd'
-  | 'nc' // no connect
+export type PinFunction = 'input' | 'output' | 'clock' | 'vcc' | 'gnd' | 'nc' // no connect
 
 /** Physical dual-in-line IC package format */
 export type PackageType = 'DIP14' | 'DIP16' | 'DIP20'

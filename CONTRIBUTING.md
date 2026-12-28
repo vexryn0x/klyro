@@ -46,13 +46,13 @@ Never commit credentials, environment files, or production data.
 
 ## Repository structure
 
-| Directory | Responsibility |
-| --- | --- |
-| `packages/core` | Digital logic simulation and shared algorithms |
-| `packages/web` | Web application and editor |
-| `supabase` | Database configuration and migrations |
-| `e2e` | End-to-end browser tests |
-| `.github` | Repository automation and contribution templates |
+| Directory       | Responsibility                                   |
+| --------------- | ------------------------------------------------ |
+| `packages/core` | Digital logic simulation and shared algorithms   |
+| `packages/web`  | Web application and editor                       |
+| `supabase`      | Database configuration and migrations            |
+| `e2e`           | End-to-end browser tests                         |
+| `.github`       | Repository automation and contribution templates |
 
 ## Reporting issues
 
@@ -110,17 +110,17 @@ Klyro follows Conventional Commits.
 <type>(<optional-scope>): <description>
 ```
 
-| Type | Purpose |
-| --- | --- |
-| `feat` | New functionality |
-| `fix` | Bug fixes |
-| `refactor` | Internal restructuring |
-| `docs` | Documentation |
-| `test` | Tests |
-| `chore` | Maintenance |
-| `ci` | Continuous integration |
-| `perf` | Performance improvements |
-| `style` | Formatting |
+| Type       | Purpose                  |
+| ---------- | ------------------------ |
+| `feat`     | New functionality        |
+| `fix`      | Bug fixes                |
+| `refactor` | Internal restructuring   |
+| `docs`     | Documentation            |
+| `test`     | Tests                    |
+| `chore`    | Maintenance              |
+| `ci`       | Continuous integration   |
+| `perf`     | Performance improvements |
+| `style`    | Formatting               |
 
 Examples:
 

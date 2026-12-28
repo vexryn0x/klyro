@@ -166,4 +166,3 @@ export function findPrimeImplicants(
       expression: buildSOPTerm(pi.value, pi.mask, numVars, varNames),
     }))
 }
-

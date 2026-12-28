@@ -41,17 +41,17 @@ function handleType(fn: ICPin['function']): 'source' | 'target' {
 function pinDotColor(fn: ICPin['function']): string {
   switch (fn) {
     case 'output':
-      return '#fbbf24' 
+      return '#fbbf24'
     case 'clock':
-      return '#60a5fa' 
+      return '#60a5fa'
     case 'vcc':
-      return '#f87171' 
+      return '#f87171'
     case 'gnd':
-      return '#52525b' 
+      return '#52525b'
     case 'nc':
-      return '#3f3f46' 
+      return '#3f3f46'
     default:
-      return '#a1a1aa' 
+      return '#a1a1aa'
   }
 }
 const DEFAULT_LEFT_PINS: ICPin[] = Array.from({ length: 10 }, (_, i) => ({
@@ -78,8 +78,8 @@ export default function ICBaseNode({ data }: NodeProps<ICBaseNodeType>) {
     leftPins = DEFAULT_LEFT_PINS
     rightPins = DEFAULT_RIGHT_PINS
   }
-  const pinCount = leftPins.length 
-  const bodyH = pinCount * 22 
+  const pinCount = leftPins.length
+  const bodyH = pinCount * 22
   return (
     <div
       className="flex items-center justify-center select-none"
@@ -130,8 +130,8 @@ export default function ICBaseNode({ data }: NodeProps<ICBaseNodeType>) {
           data.isDeleteMode && data.icDefinition
             ? 'border-[3px] border-red-500/80 hover:border-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.5)]'
             : data.isSelected
-            ? 'border-[3px] border-[#4F6EF7]'
-            : 'border-[3px] border-[#0a0a0a] hover:border-zinc-600'
+              ? 'border-[3px] border-[#4F6EF7]'
+              : 'border-[3px] border-[#0a0a0a] hover:border-zinc-600'
         }`}
         style={{ width: '90px', height: `${bodyH}px` }}
         onClick={() => data.onSelect?.()}

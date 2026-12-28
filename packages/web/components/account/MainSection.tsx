@@ -43,11 +43,14 @@ interface Props {
 export default function MainSection({ user, profile, circuits }: Props) {
   const supabase = createClient()
   const router = useRouter()
-  const name = user.user_metadata?.full_name ?? user.email?.split('@')[0] ?? 'User'
+  const name =
+    user.user_metadata?.full_name ?? user.email?.split('@')[0] ?? 'User'
   const email = user.email ?? ''
   const avatarUrl = user.user_metadata?.avatar_url ?? null
 
-  const [currentAvatarUrl, setCurrentAvatarUrl] = useState<string | null>(avatarUrl)
+  const [currentAvatarUrl, setCurrentAvatarUrl] = useState<string | null>(
+    avatarUrl
+  )
   const [avatarModalOpen, setAvatarModalOpen] = useState(false)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
 
@@ -124,14 +127,14 @@ export default function MainSection({ user, profile, circuits }: Props) {
       />
 
       <div className="flex flex-col gap-8 w-full max-w-4xl">
-        
         {/* Page Title & Header */}
         <div className="flex flex-col gap-1.5 pb-2">
           <h1 className="text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight">
             Account Settings
           </h1>
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            Manage your personal profile, credentials, active sessions, and logic simulation workspace.
+            Manage your personal profile, credentials, active sessions, and
+            logic simulation workspace.
           </p>
         </div>
 
@@ -156,7 +159,6 @@ export default function MainSection({ user, profile, circuits }: Props) {
 
               {/* Avatar + Main Details */}
               <div className="mt-6 flex flex-col sm:flex-row items-start gap-6">
-                
                 {/* Avatar with hover upload trigger */}
                 <div className="relative group shrink-0">
                   {currentAvatarUrl ? (
@@ -242,13 +244,14 @@ export default function MainSection({ user, profile, circuits }: Props) {
                     <input
                       type="text"
                       value={form.city}
-                      onChange={(e) => setForm({ ...form, city: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, city: e.target.value })
+                      }
                       placeholder="e.g. San Francisco, Berlin, Tokyo"
                       className="w-full px-3.5 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#1E1E1E] text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#4F6EF7] text-sm"
                     />
                   </div>
                 </div>
-
               </div>
 
               {profileError && (
@@ -266,13 +269,18 @@ export default function MainSection({ user, profile, circuits }: Props) {
 
             {/* Footer */}
             <div className="px-6 py-3.5 bg-neutral-50 dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
-              <span>Your profile information is visible across your digital circuit projects.</span>
+              <span>
+                Your profile information is visible across your digital circuit
+                projects.
+              </span>
               <button
                 type="submit"
                 disabled={savingProfile}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#4F6EF7] hover:bg-[#3D5CE8] disabled:opacity-50 transition-colors cursor-pointer shadow-xs"
               >
-                {savingProfile && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {savingProfile && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                )}
                 Save Changes
               </button>
             </div>
@@ -307,12 +315,17 @@ export default function MainSection({ user, profile, circuits }: Props) {
               Delete Account
             </h2>
             <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed">
-              Permanently delete your Klyro user account, profile settings, and all saved digital logic circuits. This action is instantaneous and cannot be reversed.
+              Permanently delete your Klyro user account, profile settings, and
+              all saved digital logic circuits. This action is instantaneous and
+              cannot be reversed.
             </p>
           </div>
 
           <div className="px-6 py-4 bg-red-500/5 dark:bg-red-500/10 border-t border-red-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-red-600 dark:text-red-400">
-            <span>Make sure you have exported any circuit designs you wish to keep before proceeding.</span>
+            <span>
+              Make sure you have exported any circuit designs you wish to keep
+              before proceeding.
+            </span>
             <button
               type="button"
               onClick={() => setDeleteModalOpen(true)}
@@ -322,7 +335,6 @@ export default function MainSection({ user, profile, circuits }: Props) {
             </button>
           </div>
         </div>
-
       </div>
 
       {/* Modals */}

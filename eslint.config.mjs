@@ -4,9 +4,7 @@ import tseslint from 'typescript-eslint'
 import nextPlugin from '@next/eslint-plugin-next'
 import reactHooksPlugin from 'eslint-plugin-react-hooks'
 
-const webRoot = fileURLToPath(
-  new URL('./packages/web', import.meta.url)
-)
+const webRoot = fileURLToPath(new URL('./packages/web', import.meta.url))
 
 export default [
   {

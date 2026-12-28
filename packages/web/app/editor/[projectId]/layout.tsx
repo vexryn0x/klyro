@@ -65,4 +65,3 @@ export async function generateMetadata({
 export default function EditorLayout({ children }: EditorLayoutProps) {
   return <>{children}</>
 }
-

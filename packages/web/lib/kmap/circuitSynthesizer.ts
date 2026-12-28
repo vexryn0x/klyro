@@ -101,7 +101,8 @@ export function synthesizeCircuitFromSOP(
   edgeCounter = 0
 
   const parsed = parseSOP(sop, varNames)
-  if (!parsed.terms) return { success: false, error: parsed.error, slots, edges }
+  if (!parsed.terms)
+    return { success: false, error: parsed.error, slots, edges }
   const terms = parsed.terms.map((literals) => ({ literals }))
 
   // Constant 0: Connect ground to output pin-0
@@ -127,11 +128,18 @@ export function synthesizeCircuitFromSOP(
   }
 
   if (varNames.length > 5) {
-    return { success: false, error: 'Board synthesis supports at most five variables.', slots, edges }
+    return {
+      success: false,
+      error: 'Board synthesis supports at most five variables.',
+      slots,
+      edges,
+    }
   }
 
   let nextSlotIndex = 1
-  const allocateSlot = (partNumber: string): { slotId: string; nodeId: string } | null => {
+  const allocateSlot = (
+    partNumber: string
+  ): { slotId: string; nodeId: string } | null => {
     if (nextSlotIndex > 5) return null
     const slotId = `slot-${nextSlotIndex}`
     const nodeId = `ic-chip-${nextSlotIndex}`
@@ -222,9 +230,9 @@ export function synthesizeCircuitFromSOP(
     used: number
   }
 
-  let chip74LS08: ChipTracker<typeof AND2_GATES[0]> | null = null
-  let chip74LS11: ChipTracker<typeof AND3_GATES[0]> | null = null
-  let chip74LS21: ChipTracker<typeof AND4_GATES[0]> | null = null
+  let chip74LS08: ChipTracker<(typeof AND2_GATES)[0]> | null = null
+  let chip74LS11: ChipTracker<(typeof AND3_GATES)[0]> | null = null
+  let chip74LS21: ChipTracker<(typeof AND4_GATES)[0]> | null = null
 
   const getOrAllocate74LS08 = () => {
     if (chip74LS08 && chip74LS08.used < chip74LS08.gates.length) {
@@ -268,7 +276,8 @@ export function synthesizeCircuitFromSOP(
       if (!chip) {
         return {
           success: false,
-          error: 'Not enough IC slots available on the board for 2-input AND gates.',
+          error:
+            'Not enough IC slots available on the board for 2-input AND gates.',
           slots: [],
           edges: [],
         }
@@ -277,8 +286,12 @@ export function synthesizeCircuitFromSOP(
       const in1 = getLiteralEndpoint(lits[0]!)
       const in2 = getLiteralEndpoint(lits[1]!)
 
-      edges.push(createEdge(in1, { nodeId: chip.nodeId, handleId: `pin-${gate.in1}` }))
-      edges.push(createEdge(in2, { nodeId: chip.nodeId, handleId: `pin-${gate.in2}` }))
+      edges.push(
+        createEdge(in1, { nodeId: chip.nodeId, handleId: `pin-${gate.in1}` })
+      )
+      edges.push(
+        createEdge(in2, { nodeId: chip.nodeId, handleId: `pin-${gate.in2}` })
+      )
 
       termOutputs.push({ nodeId: chip.nodeId, handleId: `pin-${gate.out}` })
     } else if (lits.length === 3) {
@@ -303,12 +316,26 @@ export function synthesizeCircuitFromSOP(
         const in2 = getLiteralEndpoint(lits[1]!)
         const in3 = getLiteralEndpoint(lits[2]!)
 
-        edges.push(createEdge(in1, { nodeId: chipA.nodeId, handleId: `pin-${g1.in1}` }))
-        edges.push(createEdge(in2, { nodeId: chipA.nodeId, handleId: `pin-${g1.in2}` }))
+        edges.push(
+          createEdge(in1, { nodeId: chipA.nodeId, handleId: `pin-${g1.in1}` })
+        )
+        edges.push(
+          createEdge(in2, { nodeId: chipA.nodeId, handleId: `pin-${g1.in2}` })
+        )
 
-        const tempOut: Endpoint = { nodeId: chipA.nodeId, handleId: `pin-${g1.out}` }
-        edges.push(createEdge(tempOut, { nodeId: chipB.nodeId, handleId: `pin-${g2.in1}` }))
-        edges.push(createEdge(in3, { nodeId: chipB.nodeId, handleId: `pin-${g2.in2}` }))
+        const tempOut: Endpoint = {
+          nodeId: chipA.nodeId,
+          handleId: `pin-${g1.out}`,
+        }
+        edges.push(
+          createEdge(tempOut, {
+            nodeId: chipB.nodeId,
+            handleId: `pin-${g2.in1}`,
+          })
+        )
+        edges.push(
+          createEdge(in3, { nodeId: chipB.nodeId, handleId: `pin-${g2.in2}` })
+        )
 
         termOutputs.push({ nodeId: chipB.nodeId, handleId: `pin-${g2.out}` })
       } else {
@@ -317,9 +344,15 @@ export function synthesizeCircuitFromSOP(
         const in2 = getLiteralEndpoint(lits[1]!)
         const in3 = getLiteralEndpoint(lits[2]!)
 
-        edges.push(createEdge(in1, { nodeId: chip.nodeId, handleId: `pin-${gate.in1}` }))
-        edges.push(createEdge(in2, { nodeId: chip.nodeId, handleId: `pin-${gate.in2}` }))
-        edges.push(createEdge(in3, { nodeId: chip.nodeId, handleId: `pin-${gate.in3}` }))
+        edges.push(
+          createEdge(in1, { nodeId: chip.nodeId, handleId: `pin-${gate.in1}` })
+        )
+        edges.push(
+          createEdge(in2, { nodeId: chip.nodeId, handleId: `pin-${gate.in2}` })
+        )
+        edges.push(
+          createEdge(in3, { nodeId: chip.nodeId, handleId: `pin-${gate.in3}` })
+        )
 
         termOutputs.push({ nodeId: chip.nodeId, handleId: `pin-${gate.out}` })
       }
@@ -340,10 +373,18 @@ export function synthesizeCircuitFromSOP(
       const in3 = getLiteralEndpoint(lits[2]!)
       const in4 = getLiteralEndpoint(lits[3]!)
 
-      edges.push(createEdge(in1, { nodeId: chip.nodeId, handleId: `pin-${gate.in1}` }))
-      edges.push(createEdge(in2, { nodeId: chip.nodeId, handleId: `pin-${gate.in2}` }))
-      edges.push(createEdge(in3, { nodeId: chip.nodeId, handleId: `pin-${gate.in3}` }))
-      edges.push(createEdge(in4, { nodeId: chip.nodeId, handleId: `pin-${gate.in4}` }))
+      edges.push(
+        createEdge(in1, { nodeId: chip.nodeId, handleId: `pin-${gate.in1}` })
+      )
+      edges.push(
+        createEdge(in2, { nodeId: chip.nodeId, handleId: `pin-${gate.in2}` })
+      )
+      edges.push(
+        createEdge(in3, { nodeId: chip.nodeId, handleId: `pin-${gate.in3}` })
+      )
+      edges.push(
+        createEdge(in4, { nodeId: chip.nodeId, handleId: `pin-${gate.in4}` })
+      )
 
       termOutputs.push({ nodeId: chip.nodeId, handleId: `pin-${gate.out}` })
     } else {
@@ -361,14 +402,44 @@ export function synthesizeCircuitFromSOP(
       const g4 = chip4.gates[chip4.used++]!
       const g2 = chip2.gates[chip2.used++]!
 
-      edges.push(createEdge(getLiteralEndpoint(lits[0]!), { nodeId: chip4.nodeId, handleId: `pin-${g4.in1}` }))
-      edges.push(createEdge(getLiteralEndpoint(lits[1]!), { nodeId: chip4.nodeId, handleId: `pin-${g4.in2}` }))
-      edges.push(createEdge(getLiteralEndpoint(lits[2]!), { nodeId: chip4.nodeId, handleId: `pin-${g4.in3}` }))
-      edges.push(createEdge(getLiteralEndpoint(lits[3]!), { nodeId: chip4.nodeId, handleId: `pin-${g4.in4}` }))
+      edges.push(
+        createEdge(getLiteralEndpoint(lits[0]!), {
+          nodeId: chip4.nodeId,
+          handleId: `pin-${g4.in1}`,
+        })
+      )
+      edges.push(
+        createEdge(getLiteralEndpoint(lits[1]!), {
+          nodeId: chip4.nodeId,
+          handleId: `pin-${g4.in2}`,
+        })
+      )
+      edges.push(
+        createEdge(getLiteralEndpoint(lits[2]!), {
+          nodeId: chip4.nodeId,
+          handleId: `pin-${g4.in3}`,
+        })
+      )
+      edges.push(
+        createEdge(getLiteralEndpoint(lits[3]!), {
+          nodeId: chip4.nodeId,
+          handleId: `pin-${g4.in4}`,
+        })
+      )
 
-      const temp4: Endpoint = { nodeId: chip4.nodeId, handleId: `pin-${g4.out}` }
-      edges.push(createEdge(temp4, { nodeId: chip2.nodeId, handleId: `pin-${g2.in1}` }))
-      edges.push(createEdge(getLiteralEndpoint(lits[4]!), { nodeId: chip2.nodeId, handleId: `pin-${g2.in2}` }))
+      const temp4: Endpoint = {
+        nodeId: chip4.nodeId,
+        handleId: `pin-${g4.out}`,
+      }
+      edges.push(
+        createEdge(temp4, { nodeId: chip2.nodeId, handleId: `pin-${g2.in1}` })
+      )
+      edges.push(
+        createEdge(getLiteralEndpoint(lits[4]!), {
+          nodeId: chip2.nodeId,
+          handleId: `pin-${g2.in2}`,
+        })
+      )
 
       termOutputs.push({ nodeId: chip2.nodeId, handleId: `pin-${g2.out}` })
     }
@@ -382,7 +453,7 @@ export function synthesizeCircuitFromSOP(
     finalOutput = termOutputs[0]!
   } else {
     // 2 or more terms — cascade using 74LS32 OR gates
-    let chip74LS32: ChipTracker<typeof OR2_GATES[0]> | null = null
+    let chip74LS32: ChipTracker<(typeof OR2_GATES)[0]> | null = null
 
     const getOrAllocate74LS32 = () => {
       if (chip74LS32 && chip74LS32.used < chip74LS32.gates.length) {
@@ -409,8 +480,18 @@ export function synthesizeCircuitFromSOP(
       const gate = chip.gates[chip.used++]!
       const nextTerm = termOutputs[i]!
 
-      edges.push(createEdge(runningSum, { nodeId: chip.nodeId, handleId: `pin-${gate.in1}` }))
-      edges.push(createEdge(nextTerm, { nodeId: chip.nodeId, handleId: `pin-${gate.in2}` }))
+      edges.push(
+        createEdge(runningSum, {
+          nodeId: chip.nodeId,
+          handleId: `pin-${gate.in1}`,
+        })
+      )
+      edges.push(
+        createEdge(nextTerm, {
+          nodeId: chip.nodeId,
+          handleId: `pin-${gate.in2}`,
+        })
+      )
 
       runningSum = { nodeId: chip.nodeId, handleId: `pin-${gate.out}` }
     }

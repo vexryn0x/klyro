@@ -30,7 +30,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     const msg = params.message
     const lower = msg.toLowerCase()
     let targetType = 'status'
-    if (lower.includes('other email') || lower.includes('confirm link sent to')) {
+    if (
+      lower.includes('other email') ||
+      lower.includes('confirm link sent to')
+    ) {
       targetType = 'email_change_pending'
     } else if (
       lower.includes('email') &&
@@ -45,7 +48,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     } else if (lower.includes('delete') || lower.includes('deleted')) {
       targetType = 'account_deleted'
     }
-    redirect(`/auth/verify?type=${targetType}&message=${encodeURIComponent(msg)}`)
+    redirect(
+      `/auth/verify?type=${targetType}&message=${encodeURIComponent(msg)}`
+    )
   }
 
   if (params?.error_description) {

@@ -61,7 +61,8 @@ export default function EditorActions({
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const settingsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const profileTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const { resetBoard, togglePower, showGrid, toggleShowGrid, isPowerOn } = useBoardStore()
+  const { resetBoard, togglePower, showGrid, toggleShowGrid, isPowerOn } =
+    useBoardStore()
   const { isDirty, status, save } = useProjectSave()
   const isBoard = activeModule === 'board'
   const handleSave = useCallback(() => save(), [save])
@@ -79,9 +80,22 @@ export default function EditorActions({
         e.preventDefault()
         handleSave()
       }
-      if (isBoard && e.key === ' ' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (
+        isBoard &&
+        e.key === ' ' &&
+        !e.repeat &&
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey
+      ) {
         const target = e.target
-        if (target instanceof HTMLElement && target.closest('input, textarea, select, button, a, [contenteditable], [role="button"]')) return
+        if (
+          target instanceof HTMLElement &&
+          target.closest(
+            'input, textarea, select, button, a, [contenteditable], [role="button"]'
+          )
+        )
+          return
         e.preventDefault()
         togglePower()
       }
@@ -93,7 +107,8 @@ export default function EditorActions({
   // ── Export as PNG ───────────────────────────────────────────────────────
   async function handleExportPng() {
     setExportOpen(false)
-    const isDark = document.documentElement.getAttribute('data-theme') !== 'light'
+    const isDark =
+      document.documentElement.getAttribute('data-theme') !== 'light'
 
     // Circuit board export
     const boardContainer = (document.querySelector('.canvas-container') ||
@@ -118,12 +133,27 @@ export default function EditorActions({
   }
 
   // ── Dropdown helpers ────────────────────────────────────────────────────
-  function openDropdown() { if (closeTimer.current) clearTimeout(closeTimer.current); setExportOpen(true) }
-  function closeDropdown() { closeTimer.current = setTimeout(() => setExportOpen(false), 100) }
-  function openSettings() { if (settingsTimer.current) clearTimeout(settingsTimer.current); setSettingsOpen(true) }
-  function closeSettings() { settingsTimer.current = setTimeout(() => setSettingsOpen(false), 100) }
-  function openProfile() { if (profileTimer.current) clearTimeout(profileTimer.current); setProfileOpen(true) }
-  function closeProfile() { profileTimer.current = setTimeout(() => setProfileOpen(false), 100) }
+  function openDropdown() {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    setExportOpen(true)
+  }
+  function closeDropdown() {
+    closeTimer.current = setTimeout(() => setExportOpen(false), 100)
+  }
+  function openSettings() {
+    if (settingsTimer.current) clearTimeout(settingsTimer.current)
+    setSettingsOpen(true)
+  }
+  function closeSettings() {
+    settingsTimer.current = setTimeout(() => setSettingsOpen(false), 100)
+  }
+  function openProfile() {
+    if (profileTimer.current) clearTimeout(profileTimer.current)
+    setProfileOpen(true)
+  }
+  function closeProfile() {
+    profileTimer.current = setTimeout(() => setProfileOpen(false), 100)
+  }
 
   return (
     <div className="flex shrink-0 items-center justify-end gap-3 md:gap-4 xl:gap-6">
@@ -134,25 +164,40 @@ export default function EditorActions({
           title={isPowerOn ? 'Power Off (Space)' : 'Power On (Space)'}
           className="cursor-pointer hover:text-label transition-colors duration-200"
         >
-          {isPowerOn
-            ? <Pause size={20} className="text-green-400 hover:text-green-300" />
-            : <Play size={20} className="text-neutral-400 hover:text-green-400" />
-          }
+          {isPowerOn ? (
+            <Pause size={20} className="text-green-400 hover:text-green-300" />
+          ) : (
+            <Play size={20} className="text-neutral-400 hover:text-green-400" />
+          )}
         </button>
       )}
 
       {isBoard && (
-        <div className="relative" onMouseEnter={openDropdown} onMouseLeave={closeDropdown} onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) closeDropdown()
-        }}>
-          <button type="button" aria-expanded={exportOpen} aria-label="Export options"
-            className="block cursor-pointer hover:text-label" onClick={openDropdown}>
+        <div
+          className="relative"
+          onMouseEnter={openDropdown}
+          onMouseLeave={closeDropdown}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              closeDropdown()
+          }}
+        >
+          <button
+            type="button"
+            aria-expanded={exportOpen}
+            aria-label="Export options"
+            className="block cursor-pointer hover:text-label"
+            onClick={openDropdown}
+          >
             <FolderDown size={20} />
           </button>
           {exportOpen && (
             <div className="absolute right-0 top-full z-50 pt-2">
-              <button type="button" onClick={handleExportPng}
-                className="w-36 rounded-lg border border-border-theme bg-surface px-4 py-2.5 text-left text-sm font-medium shadow-lg hover:text-label">
+              <button
+                type="button"
+                onClick={handleExportPng}
+                className="w-36 rounded-lg border border-border-theme bg-surface px-4 py-2.5 text-left text-sm font-medium shadow-lg hover:text-label"
+              >
                 Export as PNG
               </button>
             </div>
@@ -193,12 +238,22 @@ export default function EditorActions({
       <div className="h-8 w-px bg-border-theme" aria-hidden="true" />
 
       {/* Settings dropdown */}
-      <div className="relative" onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) closeSettings()
-      }}>
-        <button type="button" aria-label="Editor settings" aria-expanded={settingsOpen}
-          className="block cursor-pointer hover:text-label" onClick={openSettings}
-          onMouseEnter={openSettings} onMouseLeave={closeSettings}>
+      <div
+        className="relative"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            closeSettings()
+        }}
+      >
+        <button
+          type="button"
+          aria-label="Editor settings"
+          aria-expanded={settingsOpen}
+          className="block cursor-pointer hover:text-label"
+          onClick={openSettings}
+          onMouseEnter={openSettings}
+          onMouseLeave={closeSettings}
+        >
           <Settings size={22} />
         </button>
         {settingsOpen && (
@@ -210,13 +265,23 @@ export default function EditorActions({
             <div className="w-56 bg-white dark:bg-[#1a1a1a] border border-neutral-200 dark:border-neutral-700/60 rounded-lg overflow-hidden shadow-lg">
               {/* Theme */}
               <div className="px-4 py-2.5 flex items-center justify-between border-b border-neutral-200 dark:border-neutral-700/60">
-                <span className="text-sm font-medium text-neutral-800 dark:text-white">Theme</span>
+                <span className="text-sm font-medium text-neutral-800 dark:text-white">
+                  Theme
+                </span>
                 <button
                   type="button"
                   onClick={toggleTheme}
                   className="flex items-center gap-1.5 px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-700/60 rounded-md text-xs font-medium text-neutral-800 dark:text-white cursor-pointer"
                 >
-                  {theme === 'dark' ? <><Sun size={12} /> Light</> : <><Moon size={12} /> Dark</>}
+                  {theme === 'dark' ? (
+                    <>
+                      <Sun size={12} /> Light
+                    </>
+                  ) : (
+                    <>
+                      <Moon size={12} /> Dark
+                    </>
+                  )}
                 </button>
               </div>
 
@@ -233,14 +298,19 @@ export default function EditorActions({
                     aria-checked={showGrid}
                     className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${showGrid ? 'bg-[#4F6EF7]' : 'bg-neutral-300 dark:bg-neutral-700'}`}
                   >
-                    <span className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow ring-0 transition-transform duration-200 ${showGrid ? 'translate-x-4' : 'translate-x-0'}`} />
+                    <span
+                      className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow ring-0 transition-transform duration-200 ${showGrid ? 'translate-x-4' : 'translate-x-0'}`}
+                    />
                   </button>
                 </div>
               )}
 
               {/* Keyboard Shortcuts */}
               <button
-                onClick={() => { setSettingsOpen(false); setShortcutsOpen(true) }}
+                onClick={() => {
+                  setSettingsOpen(false)
+                  setShortcutsOpen(true)
+                }}
                 className="w-full px-4 py-2.5 flex items-center gap-2 text-left text-sm font-medium text-neutral-800 dark:text-white hover:bg-[#4F6EF7]/10 hover:text-[#4F6EF7] transition-colors duration-150 cursor-pointer"
               >
                 <Keyboard size={13} />
@@ -252,11 +322,21 @@ export default function EditorActions({
       </div>
 
       {/* Profile dropdown */}
-      <div className="relative" onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) closeProfile()
-      }}>
-        <button type="button" aria-label="Profile options" aria-expanded={profileOpen} onClick={openProfile}
-          onMouseEnter={openProfile} onMouseLeave={closeProfile} className="block cursor-pointer">
+      <div
+        className="relative"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) closeProfile()
+        }}
+      >
+        <button
+          type="button"
+          aria-label="Profile options"
+          aria-expanded={profileOpen}
+          onClick={openProfile}
+          onMouseEnter={openProfile}
+          onMouseLeave={closeProfile}
+          className="block cursor-pointer"
+        >
           {avatarUrl ? (
             <Image
               src={avatarUrl}
@@ -275,7 +355,11 @@ export default function EditorActions({
           )}
         </button>
         {profileOpen && (
-          <div className="absolute top-full right-0 pt-2 z-50" onMouseEnter={openProfile} onMouseLeave={closeProfile}>
+          <div
+            className="absolute top-full right-0 pt-2 z-50"
+            onMouseEnter={openProfile}
+            onMouseLeave={closeProfile}
+          >
             <div className="w-44 bg-white dark:bg-[#1a1a1a] border border-neutral-200 dark:border-neutral-700/60 rounded-lg overflow-hidden shadow-lg">
               <Link
                 href="/account"
@@ -302,21 +386,36 @@ export default function EditorActions({
           {status.state === 'saving' ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin text-[#4F6EF7]" />
-              <span className="text-sm font-medium text-neutral-300">Saving...</span>
+              <span className="text-sm font-medium text-neutral-300">
+                Saving...
+              </span>
             </>
           ) : status.state === 'error' ? (
             <div role="alert" className="max-w-sm text-sm text-red-300">
               <p>{status.message}</p>
               {status.conflict && (
-                <button type="button" className="mt-2 underline" onClick={() => {
-                  if (window.confirm('Replace the saved versions of the changed modules with your draft?')) save(true)
-                }}>Save my draft over the conflicting changes</button>
+                <button
+                  type="button"
+                  className="mt-2 underline"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        'Replace the saved versions of the changed modules with your draft?'
+                      )
+                    )
+                      save(true)
+                  }}
+                >
+                  Save my draft over the conflicting changes
+                </button>
               )}
             </div>
           ) : (
             <>
               <Check className="w-4 h-4 text-green-400" />
-              <span className="text-sm font-medium text-neutral-300">{status.local ? 'Draft saved in this browser' : 'Saved'}</span>
+              <span className="text-sm font-medium text-neutral-300">
+                {status.local ? 'Draft saved in this browser' : 'Saved'}
+              </span>
             </>
           )}
         </div>
@@ -345,12 +444,17 @@ export default function EditorActions({
               </button>
             </div>
             <div className="flex flex-col gap-1.5">
-              {(isBoard ? [{ key: 'Ctrl + S', desc: 'Save project' }, ...SHORTCUTS] : [{ key: 'Ctrl + S', desc: 'Save project' }]).map(({ key, desc }) => (
+              {(isBoard
+                ? [{ key: 'Ctrl + S', desc: 'Save project' }, ...SHORTCUTS]
+                : [{ key: 'Ctrl + S', desc: 'Save project' }]
+              ).map(({ key, desc }) => (
                 <div
                   key={key}
                   className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-800/50"
                 >
-                  <span className="text-sm text-neutral-600 dark:text-neutral-400">{desc}</span>
+                  <span className="text-sm text-neutral-600 dark:text-neutral-400">
+                    {desc}
+                  </span>
                   <kbd className="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded text-xs font-mono text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
                     {key}
                   </kbd>

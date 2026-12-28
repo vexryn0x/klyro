@@ -1020,25 +1020,36 @@ export const IC_LIBRARY: ICCategory[] = [
   },
   {
     category: 'Programmable Logic',
-    ics: [{
-      part: 'KLYRO-PLD', name: 'Educational PLD', packageType: 'DIP20',
-      family: 'Klyro', delay: 0, vcc: 20, gnd: 10, advanced: true,
-      pins: Array.from({ length: 20 }, (_, index): ICPin => {
-        const number = index + 1
-        if (number === 20) return { number, label: 'VCC', function: 'vcc' }
-        if (number === 10) return { number, label: 'GND', function: 'gnd' }
-        if (number <= 5) return { number, label: `I${number - 1}`, function: 'input' }
-        if (number === 6) return { number, label: 'CLK', function: 'clock' }
-        if (number === 7) return { number, label: 'RESET', function: 'input' }
-        if (number >= 16) return { number, label: `O${number - 16}`, function: 'output' }
-        return { number, label: 'NC', function: 'nc' }
-      }),
-    }],
+    ics: [
+      {
+        part: 'KLYRO-PLD',
+        name: 'Educational PLD',
+        packageType: 'DIP20',
+        family: 'Klyro',
+        delay: 0,
+        vcc: 20,
+        gnd: 10,
+        advanced: true,
+        pins: Array.from({ length: 20 }, (_, index): ICPin => {
+          const number = index + 1
+          if (number === 20) return { number, label: 'VCC', function: 'vcc' }
+          if (number === 10) return { number, label: 'GND', function: 'gnd' }
+          if (number <= 5)
+            return { number, label: `I${number - 1}`, function: 'input' }
+          if (number === 6) return { number, label: 'CLK', function: 'clock' }
+          if (number === 7) return { number, label: 'RESET', function: 'input' }
+          if (number >= 16)
+            return { number, label: `O${number - 16}`, function: 'output' }
+          return { number, label: 'NC', function: 'nc' }
+        }),
+      },
+    ],
   },
 ]
 
-
-const icCatalog = new Map(IC_LIBRARY.flatMap(({ ics }) => ics.map((ic) => [ic.part, ic] as const)))
+const icCatalog = new Map(
+  IC_LIBRARY.flatMap(({ ics }) => ics.map((ic) => [ic.part, ic] as const))
+)
 const groupsByPart = new Map<string, { inputs: number[]; output: number }[]>()
 
 export function getICGateGroups(ic: ICEntry) {

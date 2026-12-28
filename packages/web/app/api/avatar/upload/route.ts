@@ -139,7 +139,11 @@ export async function POST(req: NextRequest) {
           const errCode = (uploadError as { statusCode?: string | number })
             ?.statusCode
 
-          if (errMsg.includes('bucket not found') || errCode === '404' || errCode === 404) {
+          if (
+            errMsg.includes('bucket not found') ||
+            errCode === '404' ||
+            errCode === 404
+          ) {
             return NextResponse.json(
               {
                 error:
@@ -189,10 +193,7 @@ export async function POST(req: NextRequest) {
     })
 
     if (updateError) {
-      return NextResponse.json(
-        { error: updateError.message },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
 
     return NextResponse.json({

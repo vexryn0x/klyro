@@ -16,7 +16,10 @@ export interface ValidationResult {
 export function resolvePinInfo(
   nodeId: string | null | undefined,
   handleId: string | null | undefined,
-  icSlots: Array<{ slotId: string; icDefinition?: { partNumber: string } | null }>
+  icSlots: Array<{
+    slotId: string
+    icDefinition?: { partNumber: string } | null
+  }>
 ): PinInfo | null {
   if (!nodeId || !handleId) return null
   if (nodeId === 'main-output-panel') {
@@ -73,7 +76,8 @@ export function resolvePinInfo(
     const chipNum = parseInt(nodeId.replace('ic-chip-', ''), 10)
     const chipIndex = isNaN(chipNum) ? 0 : Math.max(0, chipNum - 1)
     const slot = icSlots[chipIndex]
-    const chipLabel = slot?.icDefinition?.partNumber || `IC BASE ${chipIndex + 1}`
+    const chipLabel =
+      slot?.icDefinition?.partNumber || `IC BASE ${chipIndex + 1}`
     const pinNum = parseInt(handleId.replace('pin-', ''), 10)
     let icFunction: PinInfo['icFunction'] = undefined
     let pinLabel = `Pin ${pinNum}`
@@ -104,8 +108,11 @@ export function resolvePinInfo(
 }
 export function validatePinConnection(
   connection: Connection,
-  icSlots: Array<{ slotId: string; icDefinition?: { partNumber: string } | null }>,
-  edges: Edge[] = [],
+  icSlots: Array<{
+    slotId: string
+    icDefinition?: { partNumber: string } | null
+  }>,
+  edges: Edge[] = []
 ): ValidationResult {
   const { source, target, sourceHandle, targetHandle } = connection
   if (!source || !target || !sourceHandle || !targetHandle) {
@@ -186,7 +193,8 @@ export function validatePinConnection(
     if (other.type === 'GND' || other.icFunction === 'gnd') {
       return {
         valid: false,
-        message: 'Short Circuit! Cannot connect VCC (+5V) directly to Ground (0V).',
+        message:
+          'Short Circuit! Cannot connect VCC (+5V) directly to Ground (0V).',
       }
     }
     if (other.icFunction === 'output') {
@@ -202,7 +210,8 @@ export function validatePinConnection(
     if (other.type === 'VCC' || other.icFunction === 'vcc') {
       return {
         valid: false,
-        message: 'Short Circuit! Cannot connect Ground (0V) directly to VCC (+5V).',
+        message:
+          'Short Circuit! Cannot connect Ground (0V) directly to VCC (+5V).',
       }
     }
     if (other.icFunction === 'output') {
@@ -226,18 +235,31 @@ export function validatePinConnection(
       }
     }
   }
-  const sameConnection = edges.some((edge) => (
-    edge.source === source && edge.sourceHandle === sourceHandle && edge.target === target && edge.targetHandle === targetHandle
-  ) || (
-    edge.source === target && edge.sourceHandle === targetHandle && edge.target === source && edge.targetHandle === sourceHandle
-  ))
-  if (sameConnection) return { valid: false, message: 'These pins are already wired together.' }
+  const sameConnection = edges.some(
+    (edge) =>
+      (edge.source === source &&
+        edge.sourceHandle === sourceHandle &&
+        edge.target === target &&
+        edge.targetHandle === targetHandle) ||
+      (edge.source === target &&
+        edge.sourceHandle === targetHandle &&
+        edge.target === source &&
+        edge.targetHandle === sourceHandle)
+  )
+  if (sameConnection)
+    return { valid: false, message: 'These pins are already wired together.' }
 
   const connectedNet = compileBoardNets([...edges, connection]).find((net) =>
-    net.some((pin) => pin.nodeId === source && pin.handle === sourceHandle),
+    net.some((pin) => pin.nodeId === source && pin.handle === sourceHandle)
   )
-  if (connectedNet && connectedNet.filter((pin) => isBoardDriver(pin, icSlots)).length > 1) {
-    return { valid: false, message: 'This connection would join two drivers on one net.' }
+  if (
+    connectedNet &&
+    connectedNet.filter((pin) => isBoardDriver(pin, icSlots)).length > 1
+  ) {
+    return {
+      valid: false,
+      message: 'This connection would join two drivers on one net.',
+    }
   }
   return { valid: true, message: '' }
 }

@@ -20,7 +20,10 @@ function resolveVerificationType(
   // If message explicitly specifies other email pending, it's ALWAYS email_change_pending
   if (message) {
     const lower = message.toLowerCase()
-    if (lower.includes('other email') || lower.includes('confirm link sent to')) {
+    if (
+      lower.includes('other email') ||
+      lower.includes('confirm link sent to')
+    ) {
       return 'email_change_pending'
     }
   }
@@ -38,7 +41,8 @@ function resolveVerificationType(
         return 'email_change_completed'
       }
       if (lower.includes('password')) return 'password_updated'
-      if (lower.includes('delete') || lower.includes('deleted')) return 'account_deleted'
+      if (lower.includes('delete') || lower.includes('deleted'))
+        return 'account_deleted'
       return 'status'
     }
     return null

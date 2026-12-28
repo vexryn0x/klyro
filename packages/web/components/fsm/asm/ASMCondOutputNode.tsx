@@ -6,7 +6,11 @@ interface ASMCondOutputNodeData {
   outputs: Record<string, 0 | 1>
 }
 
-export default function ASMCondOutputNode({ data }: { data: ASMCondOutputNodeData }) {
+export default function ASMCondOutputNode({
+  data,
+}: {
+  data: ASMCondOutputNodeData
+}) {
   const outputList = Object.entries(data.outputs ?? {})
 
   return (
@@ -20,7 +24,9 @@ export default function ASMCondOutputNode({ data }: { data: ASMCondOutputNodeDat
             <span
               key={k}
               className={`px-1 rounded text-[10px] font-bold ${
-                v === 1 ? 'bg-green-500/20 text-green-400' : 'bg-neutral-800 text-neutral-400'
+                v === 1
+                  ? 'bg-green-500/20 text-green-400'
+                  : 'bg-neutral-800 text-neutral-400'
               }`}
             >
               {k}={v}
@@ -46,10 +52,20 @@ export default function ASMCondOutputNode({ data }: { data: ASMCondOutputNodeDat
         isConnectable={false}
         className="!w-2.5 !h-2.5 !bg-emerald-500 !border !border-surface shadow-sm cursor-default"
       />
-      <Handle type="target" position={Position.Left} id="left"
-        isConnectable={false} className="!w-2 !h-2 !bg-emerald-500" />
-      <Handle type="target" position={Position.Right} id="right"
-        isConnectable={false} className="!w-2 !h-2 !bg-emerald-500" />
+      <Handle
+        type="target"
+        position={Position.Left}
+        id="left"
+        isConnectable={false}
+        className="!w-2 !h-2 !bg-emerald-500"
+      />
+      <Handle
+        type="target"
+        position={Position.Right}
+        id="right"
+        isConnectable={false}
+        className="!w-2 !h-2 !bg-emerald-500"
+      />
     </div>
   )
 }

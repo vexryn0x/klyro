@@ -186,7 +186,9 @@ export function classifyEndpoint(
   if (nodeId && nodeId.startsWith('ic-chip-')) {
     const chipNum = parseInt(nodeId.replace('ic-chip-', ''), 10)
     const chipIndex = isNaN(chipNum) ? 0 : Math.max(0, Math.min(4, chipNum - 1))
-    const slot = BOARD.CHIP_SLOTS[chipIndex] ?? { center: 235 + chipIndex * 250 }
+    const slot = BOARD.CHIP_SLOTS[chipIndex] ?? {
+      center: 235 + chipIndex * 250,
+    }
     if (point && point.x > 0) {
       const isLeft = point.x <= slot.center
       return {
@@ -270,7 +272,8 @@ interface PlannedEdge {
   target: Point
   sourceInfo: EndpointInfo
   targetInfo: EndpointInfo
-  topology: 'INTRA_CHANNEL' | 'TOP_CORRIDOR' | 'BOTTOM_CORRIDOR' | 'PANEL_TO_PANEL'
+  topology:
+    'INTRA_CHANNEL' | 'TOP_CORRIDOR' | 'BOTTOM_CORRIDOR' | 'PANEL_TO_PANEL'
   channelS: number
   channelT: number
 }
@@ -303,7 +306,10 @@ function planEdgeTopology(
     const midX = (sourcePt.x + targetPt.x) / 2
     channelS = getNearestChannelIndex(midX)
     channelT = channelS
-  } else if (sourceInfo.type === 'TOP_PANEL' || targetInfo.type === 'TOP_PANEL') {
+  } else if (
+    sourceInfo.type === 'TOP_PANEL' ||
+    targetInfo.type === 'TOP_PANEL'
+  ) {
     topology = 'TOP_CORRIDOR'
     if (channelS < 0) channelS = channelT
     if (channelT < 0) channelT = channelS
@@ -320,7 +326,8 @@ function planEdgeTopology(
       topology = 'INTRA_CHANNEL'
     } else {
       const avgY = (sourcePt.y + targetPt.y) / 2
-      topology = avgY < BOARD.CORRIDOR_SPLIT_Y ? 'TOP_CORRIDOR' : 'BOTTOM_CORRIDOR'
+      topology =
+        avgY < BOARD.CORRIDOR_SPLIT_Y ? 'TOP_CORRIDOR' : 'BOTTOM_CORRIDOR'
     }
   }
   return {
@@ -342,8 +349,10 @@ function simplifyPath(points: Point[]): Point[] {
     const prev = result[result.length - 1]!
     const curr = points[i]!
     const next = points[i + 1]!
-    const sameX = Math.abs(prev.x - curr.x) < 0.1 && Math.abs(curr.x - next.x) < 0.1
-    const sameY = Math.abs(prev.y - curr.y) < 0.1 && Math.abs(curr.y - next.y) < 0.1
+    const sameX =
+      Math.abs(prev.x - curr.x) < 0.1 && Math.abs(curr.x - next.x) < 0.1
+    const sameY =
+      Math.abs(prev.y - curr.y) < 0.1 && Math.abs(curr.y - next.y) < 0.1
     if (!sameX && !sameY) {
       result.push(curr)
     }
@@ -506,7 +515,10 @@ export function computeManhattanDetails(
       { x: target.x, y: corridorY },
       target,
     ]
-  } else if (sourceInfo.type === 'BOTTOM_PANEL' && targetInfo.type === 'IC_PIN') {
+  } else if (
+    sourceInfo.type === 'BOTTOM_PANEL' &&
+    targetInfo.type === 'IC_PIN'
+  ) {
     const corridorY = getCorridorTrackY('BOTTOM', currentPlan.id)
     rawWaypoints = [
       source,
@@ -515,7 +527,10 @@ export function computeManhattanDetails(
       { x: trackXT, y: target.y },
       target,
     ]
-  } else if (sourceInfo.type === 'IC_PIN' && targetInfo.type === 'BOTTOM_PANEL') {
+  } else if (
+    sourceInfo.type === 'IC_PIN' &&
+    targetInfo.type === 'BOTTOM_PANEL'
+  ) {
     const corridorY = getCorridorTrackY('BOTTOM', currentPlan.id)
     rawWaypoints = [
       source,
@@ -555,8 +570,11 @@ export function computeManhattanDetails(
   const waypoints = simplifyPath(rawWaypoints)
 
   // Collect vertical segments from all other edges for schematic crossover bridge hops
-  const otherVerticalSegments: Array<{ x: number; minY: number; maxY: number }> =
-    []
+  const otherVerticalSegments: Array<{
+    x: number
+    minY: number
+    maxY: number
+  }> = []
   for (const plan of plannedEdges) {
     if (plan.id === currEdge.id) continue
     const trXS = getChannelTrackX(plan.channelS, plan.id)
@@ -574,13 +592,25 @@ export function computeManhattanDetails(
     } else {
       otherVerticalSegments.push({
         x: trXS,
-        minY: Math.min(plan.source.y, plan.topology === 'TOP_CORRIDOR' ? topY : botY),
-        maxY: Math.max(plan.source.y, plan.topology === 'TOP_CORRIDOR' ? topY : botY),
+        minY: Math.min(
+          plan.source.y,
+          plan.topology === 'TOP_CORRIDOR' ? topY : botY
+        ),
+        maxY: Math.max(
+          plan.source.y,
+          plan.topology === 'TOP_CORRIDOR' ? topY : botY
+        ),
       })
       otherVerticalSegments.push({
         x: trXT,
-        minY: Math.min(plan.target.y, plan.topology === 'TOP_CORRIDOR' ? topY : botY),
-        maxY: Math.max(plan.target.y, plan.topology === 'TOP_CORRIDOR' ? topY : botY),
+        minY: Math.min(
+          plan.target.y,
+          plan.topology === 'TOP_CORRIDOR' ? topY : botY
+        ),
+        maxY: Math.max(
+          plan.target.y,
+          plan.topology === 'TOP_CORRIDOR' ? topY : botY
+        ),
       })
     }
   }
@@ -613,7 +643,8 @@ export function waypointsToPathWithBridges(
     const curr = points[i]!
     const next = points[i + 1]
 
-    const isHorizontal = Math.abs(curr.y - prev.y) < 1 && Math.abs(curr.x - prev.x) > 1
+    const isHorizontal =
+      Math.abs(curr.y - prev.y) < 1 && Math.abs(curr.x - prev.x) > 1
 
     if (isHorizontal) {
       const y = curr.y

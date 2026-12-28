@@ -106,4 +106,3 @@ export function evaluate74x194(ctx: SequentialEvaluatorContext): void {
 
   ctx.setChipState({ ...state, qa, qb, qc, qd })
 }
-

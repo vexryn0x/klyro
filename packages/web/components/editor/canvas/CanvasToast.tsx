@@ -6,7 +6,10 @@ export default function CanvasToast() {
   const { toast, dismissToast } = useToastStore()
   const isVisible = Boolean(toast)
   return (
-    <div role="status" className="absolute bottom-6 right-18 z-50 pointer-events-none max-w-md select-none">
+    <div
+      role="status"
+      className="absolute bottom-6 right-18 z-50 pointer-events-none max-w-md select-none"
+    >
       <div
         className={`pointer-events-auto flex items-start gap-3 rounded-xl border border-red-500/50 bg-[#14151f] p-4 text-white shadow-2xl transition-all duration-200 ease-out will-change-[transform,opacity] ${
           isVisible

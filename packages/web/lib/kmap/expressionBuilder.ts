@@ -35,4 +35,3 @@ export function toPOS(posImplicants: Implicant[], varNames: string[]): string {
   if (posImplicants.length === 0) return '1'
   return posImplicants.map((pi) => buildPOSTerm(pi, varNames)).join('')
 }
-

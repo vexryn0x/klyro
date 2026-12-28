@@ -41,7 +41,9 @@ export default function Topbar({
           />
           <div className="flex gap-1.5 items-baseline">
             <h1 className="text-2xl font-extrabold xl:text-4xl">Klyro</h1>
-            <h1 className="hidden text-xs font-extrabold xl:block">{APP_VERSION}</h1>
+            <h1 className="hidden text-xs font-extrabold xl:block">
+              {APP_VERSION}
+            </h1>
           </div>
         </Link>
         <div className="w-0.5 h-full bg-neutral-600" />
@@ -50,7 +52,12 @@ export default function Topbar({
       <Suspense fallback={null}>
         <ModuleSelection initialModule={activeModule} />
       </Suspense>
-      <EditorActions avatarUrl={avatarUrl} name={name} projectId={pid} activeModule={activeModule} />
+      <EditorActions
+        avatarUrl={avatarUrl}
+        name={name}
+        projectId={pid}
+        activeModule={activeModule}
+      />
     </nav>
   )
 }

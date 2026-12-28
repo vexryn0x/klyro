@@ -79,7 +79,10 @@ export async function signUp(formData: FormData) {
   if (error) return { error: error.message }
 
   // 2. Check Supabase identities: if user already exists, Supabase returns empty identities array
-  if (data?.user && (!data.user.identities || data.user.identities.length === 0)) {
+  if (
+    data?.user &&
+    (!data.user.identities || data.user.identities.length === 0)
+  ) {
     return {
       error:
         'An account with this email address already exists. Please log in instead.',
@@ -145,7 +148,9 @@ export async function requestEmailChange(newEmail: string) {
   if (error) return { error: error.message }
 
   await grantVerificationAccess()
-  redirect(`/auth/verify?type=email_change&email=${encodeURIComponent(newEmail)}`)
+  redirect(
+    `/auth/verify?type=email_change&email=${encodeURIComponent(newEmail)}`
+  )
 }
 
 export async function signInWithGitHub() {

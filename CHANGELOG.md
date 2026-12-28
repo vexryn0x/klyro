@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.4.1] - 2026-11-18
 
 ### Added
+
 - **Symmetrical Circular FSM Diagram & Clean Routing**:
   - Regular polygon layout geometry (`fsmLayout.ts`) distributing state bubbles symmetrically around an orbit with initial state $S_0$ anchored at the 12 o'clock apex ($-\pi/2$).
   - Outward radial self-loop routing: self-loops now point cleanly outward away from the center of the diagram.
@@ -62,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added comprehensive JSDoc documentation, pinout descriptions, and algorithmic comments across all core contracts and web IC evaluators.
 
 ### Fixed
+
 - **Simulation Edge-Trigger Reactivity**: Added topology dependency hashing to ensure immediate digital simulation re-evaluation whenever wires are added, re-routed, or deleted without requiring manual input toggling.
 - **FSM Equation Minterm Addressing**: Corrected binary address calculation in `deriveFSMEquations` when using Gray Code and One-Hot state encodings, properly deriving minterm indices from present state bits and input bits with full don't-care coverage.
 - **Save State Backward Compatibility**: Hardened `deserializeBoardState` to guarantee 5 standard socket bays even when loading legacy or partial circuit saves.
@@ -72,8 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.4.0] - 2026-11-16
 
-
 ### Added
+
 - **Visual FSM Builder**:
   - Interactive state diagram canvas built with React Flow (`@xyflow/react`) accessible under `/editor/[projectId]?module=fsm` or topbar "FSM" tab.
   - Custom circular state nodes (`StateNode.tsx`) with state names, binary/gray encodings, initial state badges, and Moore outputs.
@@ -103,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.4] - 2026-11-16
 
 ### Added
+
 - **Truth Table ↔ Cell Two-Way Hover Highlighting**:
   - Hovering over any row in the Truth Table highlights the corresponding cell in the K-Map grid with an accent blue ring, glowing border, and elevated z-index.
   - Hovering over any K-Map cell highlights the corresponding minterm row in the Truth Table with an accent blue indicator and background tint.
@@ -113,6 +116,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - **Invert**: Flips all `0`s to `1`s and `1`s to `0`s (preserving don't-care `'X'` entries) and recalculates minimal SOP and POS expressions.
 
 ### Fixed
+
 - **Quick Action & Footer Link Loading States**:
   - Fixed missing loading indicator on landing page quick start buttons ("Open Board", "Open K-Map", "Open FSM") by introducing `useTransition`, `NProgress.start()`, and active button spinner state ("Opening...").
   - Fixed missing loading indicator on footer product links ("IC Circuit Board", "K-Map Solver", "FSM Builder") with seamless `NProgress` loading progress feedback.
@@ -127,6 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.3] - 2026-11-15
 
 ### Added
+
 - **K-Map PNG Export**:
   - Topbar "Export as PNG" now detects active module and exports high-resolution image of the K-Map workspace (`#kmap-export-area`) containing Truth Table, K-Map grid with colored grouping overlays, and Expression Output as `klyro-kmap-<projectId>.png`.
   - Added dedicated 1-click "Export PNG" button to the `KMapControls` toolbar for direct access.
@@ -138,6 +143,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Graceful handling of empty minterm/maxterm sets ($\Sigma m(\emptyset)$ / $\Pi M(\emptyset)$).
 
 ### Changed
+
 - `ExpressionOutput`: Restructured bottom panel into unified vertical columns ensuring the middle partition between Canonical SOP/POS and Normal SOP/POS aligns continuously.
 - `KMapGrid`: Enlarged cell size from `68px` to `88px` for 2–4 variable maps (`74px` for 5-variable dual maps), centered the grid vertically and horizontally in the workspace, and scaled cell typography to `text-2xl`.
 
@@ -146,6 +152,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.2] - 2026-11-14
 
 ### Added
+
 - **Expression → Circuit Sync ("Build Circuit")**:
   - One-click "Build Circuit" button in the K-Map `ExpressionOutput` toolbar.
   - Automatic logic synthesis engine (`circuitSynthesizer.ts`) converts the minimal SOP expression into standard TTL logic ICs (`74LS04` inverters, `74LS08` 2-input AND, `74LS11` 3-input AND, `74LS21` 4-input AND, and `74LS32` 2-input OR gates).
@@ -158,6 +165,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - If the board is empty, builds directly without interruption.
 
 ### Changed
+
 - `ExpressionOutput`: Enlarged SOP and POS expression typography to `text-lg md:text-xl` for high visibility and readability.
 - `KMapModule`: Removed step-by-step QM working panel to simplify and streamline the interface.
 
@@ -166,6 +174,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.1] - 2026-11-10
 
 ### Added
+
 - **5-variable K-Map**: Two side-by-side 4×4 grids (E=0 / E=1). Groups spanning both halves render correctly with wrap-aware SVG overlays in each half.
 - **K-Map state persistence**: K-Map cell values, variable count, and variable names are auto-saved to Supabase (bundled inside the existing `board_state` JSONB column) with a 3-second debounce. State loads automatically when switching to the K-Map tab.
 - **Expression → K-Map reverse sync**: "Load SOP" input in the controls bar — type any SOP expression (e.g. `A'B + BC'`) and press Enter/→ to auto-fill matching K-Map cells.
@@ -173,6 +182,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Variable name input fix**: Name inputs now use local draft state — type freely, commit on blur or Enter, Escape to revert. Previously the store's fallback snapped the input back immediately.
 
 ### Changed
+
 - `KMapControls`: 5-variable button added (`2 | 3 | 4 | 5` selector). Name inputs refactored to `VarNameInput` sub-component with draft state.
 - `KMapModule`: Now accepts optional `projectId` + `userId` props to mount `KMapPersistenceSync`.
 - `circuitService.ts`: Added `saveKMapState` / `loadKMapState` functions (merge-patch into existing `board_state` blob).
@@ -185,6 +195,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.0] - 2026-11-10
 
 ### Added
+
 - **K-Map Visualiser module** (accessible via "K-Map Visualiser" tab in the topbar):
   - Support for 2-variable (2×2), 3-variable (2×4), and 4-variable (4×4) Karnaugh maps.
   - **Truth table ↔ K-Map cell sync**: clicking either cycles the cell through 0 → 1 → X → 0.
@@ -199,6 +210,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Module switching: "K-Map Visualiser" tab renders the module; "Board" tab returns to the circuit editor untouched.
 
 ### Implementation Notes
+
 - Algorithm layer: `lib/kmap/` — `types.ts`, `quineMcCluskey.ts`, `petrick.ts`, `expressionBuilder.ts`, `kMapLayout.ts`, `groupFinder.ts`.
 - UI: `components/kmap/` — `KMapModule`, `KMapControls`, `KMapGrid`, `KMapCell`, `GroupOverlay`, `TruthTableEditor`, `ExpressionOutput`.
 - State: `stores/useKMapStore.ts` — session-only Zustand store (no Supabase persistence in this release).
@@ -206,6 +218,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ModuleSelection.tsx` updated to preserve `projectId` in URL when switching tabs.
 
 ### Deferred to future patches
+
 - 5-variable K-Map → v0.3.1
 - K-Map state persistence to Supabase → v0.3.1
 - Expression → Circuit Sync ("Build Circuit" button) → v0.3.2
@@ -215,6 +228,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.4] - 2026-11-10
 
 ### Added
+
 - **Undo / Redo (Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z)**:
   - Full wire undo/redo history via `zundo` temporal middleware on the edges store.
   - Undoes and redoes wire draw and delete operations. History cleared on project load.
@@ -242,6 +256,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.3] - 2026-11-10
 
 ### Added
+
 - **Account Security & Settings Overhaul**:
   - **Password Change Verification Flow**: Requires current password validation before dispatching a secure reset link. Added client-side recovery hash extraction (`#access_token=...`) with `flowType: 'implicit'` to ensure password reset links work seamlessly across different browser profiles.
   - **Confirmation Modal & Redirects**: Added `ChangePasswordConfirmModal` with checkmark animation and navigation shortcuts to Account Settings and Home.
@@ -259,6 +274,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Created `/auth/forgot-password` with 60-second cooldown protection and webmail inbox shortcuts.
 
 ### Fixed
+
 - **Form State Preservation**:
   - Prevented input wipeouts on login and signup attempts when errors occur.
   - Added password show/hide visibility toggles (`Eye`/`EyeOff`) to login, signup, and account security forms.
@@ -272,6 +288,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.2] - 2026-11-09
 
 ### Added
+
 - **Dynamic Pin State Inspector**:
   - Properties panel now shows live simulation state (`HIGH`, `LOW`, `X`, `NC`) for each IC pin with color-coded indicator dots.
   - Pin states update in real-time as the simulation runs.
@@ -281,6 +298,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Replaced the non-functional Duplicate button with a prominent "Check Datasheet" button linking directly to the verified Texas Instruments PDF datasheet in a new secure tab.
 
 ### Fixed
+
 - **Verified All 31 Datasheet URLs**:
   - Corrected broken/redirected TI datasheet links for `74LS76` → `sdls121.pdf`, `74HC194` → `cd74hc194.pdf`, and `74LS83` → `sdls119.pdf`.
 - **First-Load Navbar Glitch**:
@@ -291,6 +309,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.1] - 2026-11-08
 
 ### Changed
+
 - **Relicensed to GNU AGPLv3**:
   - Updated project license across repository to GNU Affero General Public License v3.0 (`AGPL-3.0-only`).
   - Updated `LICENSE`, root and workspace `package.json` manifests, and documentation references.
@@ -299,6 +318,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Email verification screens (`/auth/verify?type=signup` and `type=verified`) are now exclusively dedicated to manual email/password registrations.
 
 ### Fixed
+
 - **Vercel Build Compilation & Linting**:
   - Replaced explicit `any` types in sequential evaluators, counter state machines, and simulation engine with strongly-typed `ChipState`.
   - Removed unused variables and imports in `counters.ts`, `pinValidator.ts`, `manhattanRouter.ts`, `EditorCanvas.tsx`, `PropertiesPanel.tsx`, `QuickStartGuides.tsx`, and `NavigationEvents.tsx`.
@@ -310,6 +330,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-11-08
 
 ### Added
+
 - **Full Simulation Coverage for All 31 TTL ICs**:
   - **Combinational IC Evaluators**:
     - **74LS83**: 4-bit binary full adder with fast internal carry lookahead/propagation.
@@ -340,6 +361,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added a one-click circuit reset button (`RotateCcw`) in the editor top bar next to Save, resetting all inputs, outputs, IC states, and simulation signals back to initial defaults.
 
 ### Fixed
+
 - **Sequential Multi-Pass Clock Edge Protection**:
   - Guarded clock edge transitions with `isClockTriggered` using a tick-scoped edge set in `simulateBoard`, preventing multi-pass relaxation loops from repeatedly clocking sequential state machines (e.g. 74LS93 ripple toggle loops or 74HC194 rapid shift-overflows).
 - **74LS74 Inverted Pin Label Wrapping**:
@@ -352,6 +374,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.5] - 2026-11-06
 
 ### Added
+
 - **Multi-Color Wire Net Palette**:
   - Implemented 12 high-contrast wire net colors derived deterministically from the source driver pin, making dense multi-IC circuit nets instantly distinguishable.
 - **Interactive Wire Focus Dimming**:
@@ -362,6 +385,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Manhattan routing engine automatically detects orthogonal intersections and renders SVG arc jumper hops to clearly distinguish crossing wires.
 
 ### Fixed
+
 - **Wire Routing Boundary Clamping**:
   - Resolved wire routing overflow where unmounted edges with uninitialized handle coordinates caused wires to project outside the canvas.
   - Implemented exact pin coordinate resolution (`resolveHandlePosition`) and clamped orthogonal wire corridors to board boundaries ($X \in [85, 1415]$) with adaptive track pitch.
@@ -375,6 +399,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.4] - 2026-11-06
 
 ### Added
+
 - **Functional Editor Tool Switcher**:
   - Implemented working tools in sidebar: **Select** (`V`), **Wire** (`W`), **Pan** (`H`), and **Delete** (`D`).
   - Restricted canvas panning strictly to the Pan tool (`panOnDrag`), preventing unintentional canvas shifts during wiring and IC selection.
@@ -384,6 +409,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added keyboard shortcuts (<kbd>V</kbd>, <kbd>W</kbd>, <kbd>H</kbd>, <kbd>D</kbd>) and dynamic bottom panel tool hints.
 
 ### Fixed
+
 - **Navbar Scroll Persistence**: Removed legacy `klyro_scrolled` from `sessionStorage` in `NavbarClient.tsx` that caused the navbar to incorrectly load in a detached/floating state when returning to the top of the homepage from other pages.
 
 ---
@@ -391,9 +417,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.3] - 2026-11-06
 
 ### Fixed
+
 - **App Version Resolution**: Resolved `.env.local` priority shadowing in Next.js build using `@next/env` to ensure `NEXT_PUBLIC_APP_VERSION` accurately updates client bundles.
 
 ### Changed
+
 - Refactored internal workspace packages to `@klyro/core`.
 
 ---
@@ -401,6 +429,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.2] - 2026-11-06
 
 ### Added
+
 - **Email Verification Callback**: Updated Supabase `/auth/callback` to redirect to `/auth/verify?type=signup-success` upon successful email confirmation instead of dumping users on `/` with raw access tokens.
 
 ---
@@ -408,6 +437,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.1] - 2026-11-06
 
 ### Added
+
 - **Dynamic Verification Route**: Added `/auth/verify` supporting email verification, magic links, email change confirmations, and password recovery states.
 - **Form State Preservation**: Fixed `SignupForm` controlled state to retain entered field values during validation errors and added real-time pre-submit validation.
 
@@ -420,6 +450,7 @@ The inaugural release of **Klyro** — an open-source, web-based digital logic l
 ### Added
 
 #### Circuit Board (3-Zone Layout)
+
 - **Output Section (Top)**:
   - 16 output pins (`0`–`15`) plus `VCC` reference.
   - Live red LED indicators per output pin (`HIGH` = ON, `LOW` = OFF).
@@ -436,6 +467,7 @@ The inaugural release of **Klyro** — an open-source, web-based digital logic l
   - Clock section with selectable frequency markers (0.5 Hz, 1 Hz, 5 Hz, 10 Hz), `GENERATE PULSE` button, and manual HIGH/LOW controls.
 
 #### IC Library & Navigation
+
 - **31 7400-Series ICs** organized across 5 distinct categories:
   - Basic Gates (17 ICs)
   - Flip-Flops (2 ICs)
@@ -446,6 +478,7 @@ The inaugural release of **Klyro** — an open-source, web-based digital logic l
 - Responsive sidebar with smooth collapse to a compact icon rail.
 
 #### Wire Routing & Real-Time Signal Colors
+
 - Interactive click-and-drag wiring between pin handles.
 - Orthogonal routing engine generating clean step-path schematics.
 - Dynamic 4-value logic coloring in real time:
@@ -457,6 +490,7 @@ The inaugural release of **Klyro** — an open-source, web-based digital logic l
 - Wire selection and deletion via `Delete` / `Backspace`.
 
 #### Signal Simulation — Basic Gates
+
 - Event-driven discrete simulation engine evaluating circuit state on every input transition.
 - Full gate evaluation for all 17 fundamental gate ICs:
   - **74LS00**: Quad 2-Input NAND
@@ -478,18 +512,20 @@ The inaugural release of **Klyro** — an open-source, web-based digital logic l
   - **74LS132**: Quad 2-Input NAND Schmitt-Trigger
 
 #### Waveform Viewer & Diagnostics
+
 - Multi-channel digital timing diagram recording signal history on every state change.
 - Dedicated tracks for active inputs (`IN-x`), outputs (`OUT-x`), and clock signals.
 - Color-coded waveforms (Green = `HIGH`, Red = `LOW`) with horizontal scroll support and history clearing.
 
 #### Cloud Persistence & Project Isolation
+
 - Full circuit state serialization to Supabase `circuits` table (`board_state`): IC slot placements, wire topology, input states, and power status.
 - Strict project isolation ensuring IC assignments, wire connections, and inputs do not bleed between projects.
 - Inline project title editing with automatic persistence and last-edited timestamp updates.
 - Row-Level Security (RLS) policies protecting user circuits.
 
 #### Properties Panel
+
 - Collapsible right-hand inspector displaying part number, description, package type (DIP14/DIP16/DIP20), logic family (LSTTL/HCMOS), propagation delay, and live pin states table during simulation.
 - Quick actions for viewing datasheets and component removal.
 - Seamless Dark and Light theme integration.
-

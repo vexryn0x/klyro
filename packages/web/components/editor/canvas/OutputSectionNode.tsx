@@ -31,7 +31,11 @@ export default function OutputSectionNode({
       </div>
       <div className="flex items-center gap-4.5 mt-3">
         {PINS.map((pinName) => {
-          const signal = isPowerOn ? (pinName === 'VCC' ? 1 : pinStates[pinName] ?? 'Z') : 'Z'
+          const signal = isPowerOn
+            ? pinName === 'VCC'
+              ? 1
+              : (pinStates[pinName] ?? 'Z')
+            : 'Z'
           return (
             <div
               key={pinName}
@@ -40,12 +44,19 @@ export default function OutputSectionNode({
               <span className="text-[10px] font-bold text-[#054358]">
                 {pinName}
               </span>
-              <div title={`Pin ${pinName}: ${signal}`} className="w-3 h-3 rounded-full border border-black bg-zinc-900 shadow-inner flex items-center justify-center">
+              <div
+                title={`Pin ${pinName}: ${signal}`}
+                className="w-3 h-3 rounded-full border border-black bg-zinc-900 shadow-inner flex items-center justify-center"
+              >
                 <div
                   className={`w-1.5 h-1.5 rounded-full transition-colors duration-150 ${
                     signal === 1
                       ? 'bg-red-500 shadow-[0_0_6px_#ef4444]'
-                      : signal === 'X' ? 'bg-amber-400' : signal === 'Z' ? 'border border-slate-400' : 'bg-zinc-700'
+                      : signal === 'X'
+                        ? 'bg-amber-400'
+                        : signal === 'Z'
+                          ? 'border border-slate-400'
+                          : 'bg-zinc-700'
                   }`}
                 />
               </div>
