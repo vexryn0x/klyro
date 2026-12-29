@@ -5,14 +5,8 @@ import PropertiesPanelClient from './properties-panel/PropertiesPanelClient'
 import { getICDefinition, DATASHEET_URLS } from '@/lib/icLibrary'
 
 export default function PropertiesPanel() {
-  const {
-    selectedSlotId,
-    icSlots,
-    removeIC,
-    clearSelection,
-    pinSignals,
-    isPowerOn,
-  } = useBoardStore()
+  const { selectedSlotId, icSlots, removeIC, pinSignals, isPowerOn } =
+    useBoardStore()
 
   const selectedSlot = icSlots.find((s) => s.slotId === selectedSlotId)
   const icDef = selectedSlot?.icDefinition ?? null
@@ -53,7 +47,6 @@ export default function PropertiesPanel() {
   const handleRemove = () => {
     if (selectedSlotId) {
       removeIC(selectedSlotId)
-      clearSelection()
     }
   }
 

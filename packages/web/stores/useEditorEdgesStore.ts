@@ -6,6 +6,7 @@ import type { SignalState } from '@/lib/simulationEngine'
 interface EditorEdgesState {
   edges: Edge[]
   setEdges: (edges: Edge[]) => void
+  removeNodeEdges: (nodeId: string) => void
   edgeSignals: Record<string, SignalState>
   setEdgeSignals: (edgeSignals: Record<string, SignalState>) => void
   hoveredEdgeId: string | null
@@ -17,6 +18,20 @@ export const useEditorEdgesStore = create<EditorEdgesState>()(
     (set) => ({
       edges: [],
       setEdges: (edges) => set({ edges }),
+      removeNodeEdges: (nodeId) =>
+        set((state) => {
+          const edges = state.edges.filter(
+            (edge) => edge.source !== nodeId && edge.target !== nodeId
+          )
+          if (edges.length === state.edges.length) return state
+
+          const hoveredEdgeId = edges.some(
+            ({ id }) => id === state.hoveredEdgeId
+          )
+            ? state.hoveredEdgeId
+            : null
+          return { edges, hoveredEdgeId }
+        }),
       edgeSignals: {},
       setEdgeSignals: (edgeSignals) => set({ edgeSignals }),
       hoveredEdgeId: null,

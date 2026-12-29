@@ -261,12 +261,6 @@ function Canvas() {
               if (slot.icDefinition) {
                 const part = slot.icDefinition.partNumber
                 removeIC(slot.slotId)
-                const chipNodeId = `ic-chip-${index + 1}`
-                setEdges(
-                  edgesRef.current.filter(
-                    (e) => e.source !== chipNodeId && e.target !== chipNodeId
-                  )
-                )
                 useToastStore
                   .getState()
                   .showToast(`Removed ${part} from Slot ${index + 1}`)
@@ -321,7 +315,6 @@ function Canvas() {
       selectSlot,
       assignIC,
       removeIC,
-      setEdges,
       outputStates,
       displayValues,
     ]

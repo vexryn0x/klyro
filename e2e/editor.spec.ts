@@ -507,6 +507,69 @@ test('opens a prewired sequential lab and records a real counter pulse', async (
   await expect(page.getByTitle('Pin 0: 1', { exact: true })).toBeVisible()
 })
 
+for (const removal of ['Properties panel', 'Canvas Delete mode'] as const) {
+  test(`Board removes only the IC and its attached wires from ${removal}`, async ({
+    page,
+  }) => {
+    await page.goto(path(randomUUID(), 'board'))
+    await page.getByText('Sequential labs', { exact: true }).click()
+    await page.getByRole('button', { name: 'Open in new project' }).click()
+    await page.waitForURL('**?lab=d')
+    const project = new URL(page.url()).pathname.split('/').at(-1)!
+    const canvas = page.locator('.canvas-container')
+    const chip = canvas.locator('.react-flow__node[data-id="ic-chip-1"]')
+    const edges = canvas.locator('.react-flow__edge')
+    await expect(edges).toHaveCount(7)
+    await canvas.locator('.react-flow__controls-fitview').click()
+
+    await page.keyboard.press('w')
+    const vcc = canvas.locator(
+      '[data-nodeid="main-output-panel"][data-handleid="pin-VCC"]'
+    )
+    const indicator = canvas.locator(
+      '[data-nodeid="main-output-panel"][data-handleid="pin-15"]'
+    )
+    await vcc.dragTo(indicator)
+    const unrelatedId =
+      'xy-edge__main-output-panel-pin-VCC-main-output-panel-pin-15'
+    const unrelated = canvas.locator(
+      `.react-flow__edge[data-id="${unrelatedId}"]`
+    )
+    await expect(unrelated).toBeAttached()
+    await expect(edges).toHaveCount(8)
+
+    if (removal === 'Properties panel') {
+      await page.keyboard.press('v')
+      await chip.getByText('74LS74', { exact: true }).click()
+      const properties = page.locator('aside').last()
+      await properties.getByRole('button').click()
+      await properties
+        .getByRole('button', { name: 'Remove', exact: true })
+        .click()
+      await expect(properties.getByText('No component selected')).toBeVisible()
+    } else {
+      await page.keyboard.press('d')
+      await chip.getByText('74LS74', { exact: true }).click()
+    }
+    await expect(chip.getByText('IC BASE 1', { exact: true })).toBeVisible()
+    await expect
+      .poll(() =>
+        page.evaluate((projectId) => {
+          const session = sessionStorage.getItem('klyro-editor-session')
+          const draft = JSON.parse(
+            localStorage.getItem(
+              `klyro-draft-v1:guest:${projectId}:${session}`
+            ) ?? '{}'
+          )
+          return draft.board?.value.edges.map((edge: { id: string }) => edge.id)
+        }, project)
+      )
+      .toEqual([unrelatedId])
+    await expect(edges).toHaveCount(1)
+    await expect(unrelated).toBeAttached()
+  })
+}
+
 test('Board panel controls stay inside and wire handles stay aligned', async ({
   page,
 }) => {
