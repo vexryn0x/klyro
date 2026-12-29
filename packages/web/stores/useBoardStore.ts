@@ -166,7 +166,12 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         slot.slotId === slotId ? { ...slot, icDefinition: ic } : slot
       ),
     })),
-  removeIC: (slotId) =>
+  removeIC: (slotId) => {
+    const { icSlots } = get()
+    const index = icSlots.findIndex((slot) => slot.slotId === slotId)
+    if (!icSlots[index]?.icDefinition) return
+
+    useEditorEdgesStore.getState().removeNodeEdges(`ic-chip-${index + 1}`)
     set((s) => ({
       icSlots: s.icSlots.map((slot) =>
         slot.slotId === slotId
@@ -174,7 +179,8 @@ export const useBoardStore = create<BoardState>((set, get) => ({
           : slot
       ),
       selectedSlotId: s.selectedSlotId === slotId ? null : s.selectedSlotId,
-    })),
+    }))
+  },
   clearSelection: () =>
     set((s) => ({
       selectedSlotId: null,
