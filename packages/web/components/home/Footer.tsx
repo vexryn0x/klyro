@@ -16,7 +16,7 @@ const links = {
   Resources: [
     { label: 'Docs', href: '/docs' },
     { label: 'Changelog', href: '/changelog' },
-    { label: 'GitHub', href: 'https://github.com/Kernel0x19/klyro' },
+    { label: 'GitHub', href: 'https://github.com/vexryn0x/klyro' },
     { label: 'Desktop App', href: '/download' },
     { label: 'Plugin API', href: '/docs/plugins' },
   ],
@@ -81,7 +81,7 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-3 mt-2">
               <a
-                href="https://github.com/Kernel0x19/klyro"
+                href="https://github.com/vexryn0x/klyro"
                 className="text-text-secondary hover:text-[#5B68E8] transition-colors"
                 aria-label="GitHub"
                 target="_blank"

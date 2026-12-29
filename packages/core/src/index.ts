@@ -1,5 +1,5 @@
 // Klyro — Core Engine
-// Public API surface for @dls/core
+// Public API surface for @klyro/core
 
 // Contracts
 export * from './contracts/Signal'

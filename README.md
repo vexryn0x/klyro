@@ -5,7 +5,7 @@ circuits on a virtual breadboard, inspect waveforms, simplify Boolean
 expressions, and design finite-state machines and programmable logic.
 
 [Open Klyro](https://klyro.live/) · [Changelog](CHANGELOG.md) ·
-[Report an issue](https://github.com/Kernel0x19/klyro/issues) ·
+[Report an issue](https://github.com/vexryn0x/klyro/issues) ·
 [AGPL-3.0 license](LICENSE)
 
 ## What you can do
@@ -58,7 +58,7 @@ You’ll need Node.js 22 or later, pnpm `9.15.9`, and a hosted or local Supabase
 ### Install dependencies
 
 ```sh
-git clone https://github.com/Kernel0x19/klyro.git
+git clone https://github.com/vexryn0x/klyro.git
 cd klyro
 pnpm install
 ```

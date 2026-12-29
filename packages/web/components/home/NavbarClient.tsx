@@ -114,7 +114,7 @@ export default function NavbarClient({
           <button
             className="text-white flex items-center justify-center px-4 py-3 bg-[#343a40] text-base font-bold gap-2 transition-all duration-500 hover:bg-[#1a1d27] hover:rounded-lg cursor-pointer"
             onClick={() =>
-              window.open('https://github.com/Kernel0x19/klyro', '_blank')
+              window.open('https://github.com/vexryn0x/klyro', '_blank')
             }
           >
             <Image
