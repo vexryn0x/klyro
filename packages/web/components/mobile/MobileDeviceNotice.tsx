@@ -149,7 +149,7 @@ export default function MobileDeviceNotice({
               <button
                 type="button"
                 onClick={() =>
-                  window.open('https://github.com/Kernel0x19/klyro', '_blank')
+                  window.open('https://github.com/vexryn0x/klyro', '_blank')
                 }
                 className="text-white flex items-center justify-center p-2 bg-[#343a40] hover:bg-[#1a1d27] transition-all cursor-pointer"
               >
