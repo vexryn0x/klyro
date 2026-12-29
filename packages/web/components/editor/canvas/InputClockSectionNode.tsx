@@ -23,28 +23,22 @@ export default function InputClockSectionNode({
   const isSelectedHigh = clockStates[selectedFreq] || false
   return (
     <div
-      className="relative bg-[#0ca5d7] rounded-xl shadow-lg border border-[#0a8cb8] px-6 py-4 flex items-center select-none"
+      className="board-io-panel relative bg-[#0ca5d7] rounded-xl shadow-lg border border-[#0a8cb8] px-6 flex items-center select-none"
       style={{ width: '1400px', height: '110px', color: '#111' }}
     >
-      <div className="flex items-center gap-4.5 mt-3">
+      <div className="flex shrink-0 self-stretch gap-4.5">
         {INPUT_PINS.map((pinName) => {
           const isHigh = inputStates[pinName] || false
           return (
             <div
               key={pinName}
-              className="flex flex-col items-center justify-between h-13.75 w-5.5 relative"
+              className="relative flex w-5.5 flex-col items-center justify-between py-6.5"
             >
               <Handle
                 type="source"
                 position={Position.Top}
                 id={`input-${pinName}`}
-                style={{
-                  top: '-12px',
-                  background: '#333',
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                }}
+                className="board-io-handle"
               />
               <div className="w-3 h-3 rounded-full border border-black bg-zinc-900 shadow-inner flex items-center justify-center">
                 <div
@@ -71,85 +65,76 @@ export default function InputClockSectionNode({
             </div>
           )
         })}
-        <div className="flex flex-col items-center justify-between h-13.75 w-5.5 relative ml-4">
+        <div className="relative ml-4 flex w-5.5 flex-col items-center justify-between py-6.5">
           <Handle
             type="source"
             position={Position.Top}
             id="input-gnd"
-            style={{
-              top: '-12px',
-              background: '#333',
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-            }}
+            className="board-io-handle"
           />
           <div className="w-3 h-3 rounded-full border border-black bg-zinc-900 shadow-inner flex items-center justify-center">
             <div className="w-1.5 h-1.5 rounded-full bg-zinc-800" />
           </div>
-          <div className="w-1 h-2.5 bg-zinc-400 rounded-sm shadow border border-zinc-600" />
           <span className="text-[10px] font-bold text-[#054358]">GND</span>
         </div>
       </div>
       <div className="absolute bottom-1 left-[25%] transform -translate-x-1/2 text-[11px] font-black tracking-wider text-[#054358]">
         INPUT SECTION
       </div>
-      <div className="ml-auto flex items-center gap-8 pr-2 mt-3">
-        <div className="flex items-center gap-4.5 relative">
+      <div className="ml-auto flex shrink-0 items-center gap-8 self-stretch pr-2">
+        <div className="relative flex shrink-0 gap-4.5 self-stretch">
           {CLOCK_PINS.map((clkName) => {
             const isClkHigh = clockStates[clkName] || false
             const isSelected = selectedFreq === clkName
             return (
               <div
                 key={clkName}
-                className={`flex flex-col items-center justify-between h-13.75 w-5.5 relative cursor-pointer rounded-xs transition-all ${
-                  isSelected
-                    ? 'ring-2 ring-amber-400/80 bg-[#096d8f]/30'
-                    : 'hover:bg-[#096d8f]/20'
-                }`}
-                onClick={() => {
-                  if (data.onSelectFrequency) {
-                    data.onSelectFrequency(clkName)
-                  } else {
-                    data.onToggleClock?.(clkName)
-                  }
-                }}
-                title={`Frequency: ${clkName} Hz (${isSelected ? 'Active / Selected' : 'Click to select'})`}
+                className="relative flex w-5.5 justify-center pt-6"
               >
                 <Handle
                   type="source"
                   position={Position.Top}
                   id={`clock-${clkName}`}
-                  style={{
-                    top: '-12px',
-                    background: '#333',
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                  }}
+                  className="board-io-handle"
                 />
-                <div className="w-3 h-3 rounded-full border border-black bg-zinc-900 shadow-inner flex items-center justify-center">
-                  <div
-                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-150 ${
-                      isClkHigh
-                        ? 'bg-red-500 shadow-[0_0_6px_#ef4444]'
-                        : 'bg-zinc-700'
-                    }`}
-                  />
-                </div>
-                <div className="w-1 h-2.5 bg-zinc-400 rounded-sm shadow border border-zinc-600" />
-                <span className="text-[10px] font-bold text-[#054358]">
-                  {clkName}
-                </span>
+                <button
+                  type="button"
+                  className={`flex h-14 w-8 shrink-0 cursor-pointer flex-col items-center justify-between rounded-md py-1.5 transition-colors ${
+                    isSelected
+                      ? 'ring-2 ring-inset ring-amber-400/80 bg-[#096d8f]/30'
+                      : 'hover:bg-[#096d8f]/20'
+                  }`}
+                  onClick={() => {
+                    if (data.onSelectFrequency) {
+                      data.onSelectFrequency(clkName)
+                    } else {
+                      data.onToggleClock?.(clkName)
+                    }
+                  }}
+                  title={`Frequency: ${clkName} Hz (${isSelected ? 'Active / Selected' : 'Click to select'})`}
+                >
+                  <span className="w-3 h-3 rounded-full border border-black bg-zinc-900 shadow-inner flex items-center justify-center">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full transition-colors duration-150 ${
+                        isClkHigh
+                          ? 'bg-red-500 shadow-[0_0_6px_#ef4444]'
+                          : 'bg-zinc-700'
+                      }`}
+                    />
+                  </span>
+                  <span className="text-[10px] font-bold text-[#054358]">
+                    {clkName}
+                  </span>
+                </button>
               </div>
             )
           })}
-          <div className="absolute top-14.5 left-1/2 transform -translate-x-1/2 text-[11px] font-black tracking-wider text-[#054358] whitespace-nowrap">
+          <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 text-[11px] font-black tracking-wider text-[#054358] whitespace-nowrap">
             CLOCK SECTION
           </div>
         </div>
-        <div className="flex items-center gap-4 pl-4 border-l-2 border-[#096d8f]/30">
-          <div className="flex gap-3 text-[9px] font-black text-[#054358] font-mono">
+        <div className="flex w-16 shrink-0 items-center pl-3 border-l-2 border-[#096d8f]/30">
+          <div className="flex gap-2 text-[9px] font-black text-[#054358] font-mono">
             <span className="flex flex-col items-center gap-0.5">
               HIGH
               <div
@@ -171,30 +156,30 @@ export default function InputClockSectionNode({
               />
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => data.onGeneratePulse?.()}
-            className="relative w-35 h-14 bg-linear-to-b from-zinc-800 to-zinc-950 rounded-lg border-2 border-zinc-900 hover:border-zinc-700 shadow-md flex items-center justify-center gap-1.5 px-2 text-white active:scale-95 transition-all overflow-hidden group cursor-pointer"
-            title="Send single rising-edge clock pulse"
-          >
-            <svg
-              className="w-5 h-5 text-red-500 filter drop-shadow-[0_0_2px_#ef4444]"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={3}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 12h3l3-9 4 18 3-12h5"
-              />
-            </svg>
-            <span className="text-[10px] font-black tracking-wider font-mono text-zinc-300 uppercase">
-              GENERATE PULSE
-            </span>
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={() => data.onGeneratePulse?.()}
+          className="relative w-35 h-14 shrink-0 bg-linear-to-b from-zinc-800 to-zinc-950 rounded-lg border-2 border-zinc-900 hover:border-zinc-700 shadow-md flex items-center justify-center gap-1.5 px-2 text-white active:scale-95 transition-all overflow-hidden group cursor-pointer"
+          title="Send single rising-edge clock pulse"
+        >
+          <svg
+            className="w-5 h-5 text-red-500 filter drop-shadow-[0_0_2px_#ef4444]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={3}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M3 12h3l3-9 4 18 3-12h5"
+            />
+          </svg>
+          <span className="text-[10px] font-black tracking-wider font-mono text-zinc-300 uppercase">
+            GENERATE PULSE
+          </span>
+        </button>
       </div>
     </div>
   )

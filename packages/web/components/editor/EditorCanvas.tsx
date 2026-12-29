@@ -11,7 +11,6 @@ import {
   Controls,
   useEdgesState,
   ReactFlowProvider,
-  Panel,
   type Node,
   type Edge,
   type Connection,
@@ -457,7 +456,7 @@ function Canvas() {
     <RoutingContext.Provider value={obstacles}>
       <div
         style={{ width: '100%', height: '100%' }}
-        className={`relative canvas-container ${toolCursorClass} tool-${activeTool}`}
+        className={`relative grid grid-rows-[minmax(0,1fr)_auto] canvas-container ${toolCursorClass} tool-${activeTool}`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
       >
@@ -510,8 +509,7 @@ function Canvas() {
           snapGrid={[20, 20]}
           fitView={true}
           fitViewOptions={{
-            padding: 0.05,
-            minZoom: 0.85,
+            padding: 0.12,
             maxZoom: 0.85,
             duration: 0,
           }}
@@ -547,19 +545,17 @@ function Canvas() {
               marginRight: '1rem',
             }}
           />
-          <Panel position="bottom-center">
-            <span className="canvas-hint">
-              {activeTool === 'select' &&
-                'Select Tool (V) · Click IC to select · Drag & drop IC to slot'}
-              {activeTool === 'wire' &&
-                'Wire Tool (W) · Drag between pin handles to connect wires'}
-              {activeTool === 'pan' &&
-                'Pan Tool (H) · Click and drag to move canvas · Scroll to zoom'}
-              {activeTool === 'delete' &&
-                'Delete Tool (D) · Click any wire or IC to delete'}
-            </span>
-          </Panel>
         </ReactFlow>
+        <p className="canvas-hint">
+          {activeTool === 'select' &&
+            'Select Tool (V) · Click IC to select · Drag & drop IC to slot'}
+          {activeTool === 'wire' &&
+            'Wire Tool (W) · Drag between pin handles to connect wires'}
+          {activeTool === 'pan' &&
+            'Pan Tool (H) · Click and drag to move canvas · Scroll to zoom'}
+          {activeTool === 'delete' &&
+            'Delete Tool (D) · Click any wire or IC to delete'}
+        </p>
       </div>
     </RoutingContext.Provider>
   )
