@@ -13,11 +13,15 @@ import {
   ReactFlowProvider,
   type Node,
   type Edge,
+  type InternalNode,
   type Connection,
   type IsValidConnection,
   ConnectionMode,
+  Position,
   useNodes,
+  useStore,
 } from '@xyflow/react'
+import { shallow } from 'zustand/shallow'
 import '@xyflow/react/dist/style.css'
 import OutputSectionNode from './canvas/OutputSectionNode'
 import ICBaseNode from './canvas/ICBaseNode'
@@ -27,6 +31,7 @@ import { IC_LIBRARY } from '@/lib/icLibrary'
 import SignalEdge from './canvas/SignalEdge'
 import { useToastStore } from '@/stores/useToastStore'
 import { validatePinConnection } from '@/lib/pinValidator'
+import { routeBoardEdges, type Point } from '@/lib/manhattanRouter'
 import { RoutingContext, type BoundingBox } from '@/lib/routingContext'
 import {
   simulateBoard,
@@ -53,6 +58,39 @@ const isValidConnection: IsValidConnection = (connection) => {
   return true
 }
 const CANVAS_X_ALIGN = 50
+
+function measuredAnchor(
+  node: InternalNode | undefined,
+  handleId: string | null | undefined,
+  end: 'source' | 'target'
+): Point | undefined {
+  const bounds = node?.internals.handleBounds
+  if (!node || !bounds) return
+
+  // The Board uses Loose mode, so a target may also be a source handle.
+  const handles =
+    end === 'source'
+      ? bounds.source
+      : [...(bounds.target ?? []), ...(bounds.source ?? [])]
+  const handle = handleId
+    ? handles?.find(({ id }) => id === handleId)
+    : handles?.[0]
+  if (!handle) return
+
+  const x = node.internals.positionAbsolute.x + handle.x
+  const y = node.internals.positionAbsolute.y + handle.y
+  switch (handle.position) {
+    case Position.Left:
+      return { x, y: y + handle.height / 2 }
+    case Position.Right:
+      return { x: x + handle.width, y: y + handle.height / 2 }
+    case Position.Top:
+      return { x: x + handle.width / 2, y }
+    case Position.Bottom:
+      return { x: x + handle.width / 2, y: y + handle.height }
+  }
+}
+
 function Canvas() {
   const liveNodes = useNodes()
   const activeTool = useBoardStore((s) => s.activeTool)
@@ -83,6 +121,43 @@ function Canvas() {
   const recordWaveformSnapshot = useBoardStore((s) => s.recordWaveformSnapshot)
   const edges = useEditorEdgesStore((s) => s.edges)
   const setEdges = useEditorEdgesStore((s) => s.setEdges)
+  const anchorCoordinates = useStore(
+    ({ nodeLookup }) =>
+      edges.flatMap(({ source, sourceHandle, target, targetHandle }) => {
+        const start = measuredAnchor(
+          nodeLookup.get(source),
+          sourceHandle,
+          'source'
+        )
+        const end = measuredAnchor(
+          nodeLookup.get(target),
+          targetHandle,
+          'target'
+        )
+        // Measurements can pick up fractional noise from the viewport zoom.
+        return [start?.x, start?.y, end?.x, end?.y].map((coordinate) =>
+          coordinate === undefined
+            ? undefined
+            : Math.round(coordinate * 64) / 64
+        )
+      }),
+    shallow
+  )
+  const routedEdges = useMemo(() => {
+    const routes = routeBoardEdges(
+      edges.map((edge, index) => ({
+        ...edge,
+        sourceX: anchorCoordinates[index * 4],
+        sourceY: anchorCoordinates[index * 4 + 1],
+        targetX: anchorCoordinates[index * 4 + 2],
+        targetY: anchorCoordinates[index * 4 + 3],
+      }))
+    )
+    return edges.map((edge) => ({
+      ...edge,
+      data: { ...edge.data, route: routes.get(edge.id) },
+    }))
+  }, [edges, anchorCoordinates])
   const [, , onEdgesChange] = useEdgesState<Edge>([])
   const edgesRef = useRef(edges)
   const simulationTick = useRef(0)
@@ -494,7 +569,7 @@ function Canvas() {
           panOnScroll={false}
           elementsSelectable={activeTool === 'select'}
           selectionOnDrag={false}
-          edges={edges}
+          edges={routedEdges}
           nodeTypes={nodeTypes}
           onEdgesChange={onEdgesChange}
           onPaneClick={() => {

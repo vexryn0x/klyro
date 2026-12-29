@@ -639,6 +639,186 @@ test('Board panel controls stay inside and wire handles stay aligned', async ({
   ).toBeAttached()
 })
 
+test('Board keeps a densely wired four-IC adder connected and working', async ({
+  page,
+}) => {
+  const id = randomUUID()
+  const input = 'main-input-clock-panel'
+  const output = 'main-output-panel'
+  const edges: {
+    id: string
+    source: string
+    sourceHandle: string
+    target: string
+    targetHandle: string
+  }[] = []
+  const connect = (
+    source: string,
+    sourceHandle: string,
+    target: string,
+    targetHandle: string
+  ) =>
+    edges.push({
+      id: `adder-wire-${edges.length}`,
+      source,
+      sourceHandle,
+      target,
+      targetHandle,
+    })
+
+  // Two 8-bit adders share their operands, feeding separate halves of the output panel.
+  const icSlots = Array.from({ length: 4 }, (_, index) => {
+    const chip = `ic-chip-${index + 1}`
+    const highNibble = index % 2 === 1
+    const inputOffset = highNibble ? 4 : 0
+    connect(output, 'pin-VCC', chip, 'pin-5')
+    connect(input, 'input-gnd', chip, 'pin-13')
+    if (highNibble) {
+      connect(`ic-chip-${index}`, 'pin-15', chip, 'pin-12')
+    } else {
+      connect(input, 'input-gnd', chip, 'pin-12')
+    }
+    for (let bit = 0; bit < 4; bit++) {
+      connect(
+        input,
+        `input-${inputOffset + bit}`,
+        chip,
+        `pin-${[10, 8, 3, 1][bit]}`
+      )
+      connect(
+        input,
+        `input-${8 + inputOffset + bit}`,
+        chip,
+        `pin-${[11, 7, 4, 16][bit]}`
+      )
+      connect(
+        chip,
+        `pin-${[9, 6, 2, 14][bit]}`,
+        output,
+        `pin-${index * 4 + bit}`
+      )
+    }
+    return {
+      slotId: `slot-${index + 1}`,
+      icDefinition: {
+        partNumber: '74LS83',
+        name: '4-Bit Binary Adder',
+        packageType: 'DIP16',
+        family: 'LSTTL',
+        delay: 24,
+        vcc: 5,
+        gnd: 13,
+      },
+    }
+  })
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.addInitScript(
+    ({ id, icSlots, edges }) => {
+      localStorage.setItem(
+        `klyro-draft-v1:guest:${id}`,
+        JSON.stringify({
+          board: {
+            base: null,
+            value: {
+              version: '0.1.0',
+              icSlots,
+              edges,
+              inputStates: {
+                '0': true,
+                '1': true,
+                '2': true,
+                '3': true,
+                '8': true,
+              },
+              isPowerOn: true,
+            },
+          },
+        })
+      )
+    },
+    { id, icSlots, edges }
+  )
+  await page.goto(path(id, 'board'))
+  const canvas = page.locator('.canvas-container')
+  const paths = canvas.locator('.react-flow__edge-signal path[id]')
+  await expect(paths).toHaveCount(edges.length)
+  await expect(page.getByTitle('Pin 4: 1', { exact: true })).toBeVisible()
+  await expect(page.getByTitle('Pin 12: 1', { exact: true })).toBeVisible()
+  await canvas.locator('.react-flow__controls-fitview').click()
+
+  await expect
+    .poll(() =>
+      canvas.evaluate((element, edges) => {
+        const anchorDistance = (point: DOMPoint, node: string, pin: string) => {
+          const handle = element.querySelector<HTMLElement>(
+            `[data-nodeid="${node}"][data-handleid="${pin}"]`
+          )!
+          const rect = handle.getBoundingClientRect()
+          const side = handle.dataset.handlepos
+          const x =
+            side === 'left'
+              ? rect.left
+              : side === 'right'
+                ? rect.right
+                : rect.left + rect.width / 2
+          const y =
+            side === 'top'
+              ? rect.top
+              : side === 'bottom'
+                ? rect.bottom
+                : rect.top + rect.height / 2
+          return Math.hypot(point.x - x, point.y - y)
+        }
+        return Math.max(
+          ...edges.map((edge) => {
+            const path = element.querySelector<SVGPathElement>(
+              `path#${edge.id}`
+            )!
+            const screen = path.getScreenCTM()!
+            return Math.max(
+              anchorDistance(
+                path.getPointAtLength(0).matrixTransform(screen),
+                edge.source,
+                edge.sourceHandle
+              ),
+              anchorDistance(
+                path
+                  .getPointAtLength(path.getTotalLength())
+                  .matrixTransform(screen),
+                edge.target,
+                edge.targetHandle
+              )
+            )
+          })
+        )
+      }, edges)
+    )
+    .toBeLessThanOrEqual(1)
+  await page.mouse.move(0, 0)
+  await canvas.screenshot({
+    path: test.info().outputPath('dense-adder-routing.png'),
+  })
+
+  const routes = () =>
+    paths.evaluateAll((paths) =>
+      Object.fromEntries(paths.map((path) => [path.id, path.getAttribute('d')]))
+    )
+  const before = await routes()
+  await canvas
+    .locator('[data-nodeid="main-input-clock-panel"][data-handleid="input-0"]')
+    .locator('..')
+    .locator('.cursor-pointer')
+    .click()
+  await expect(page.getByTitle('Pin 4: 0', { exact: true })).toBeVisible()
+  await expect(page.getByTitle('Pin 12: 0', { exact: true })).toBeVisible()
+  await expect(page.getByTitle('Pin 3: 1', { exact: true })).toBeVisible()
+  await expect(page.getByTitle('Pin 11: 1', { exact: true })).toBeVisible()
+  const after = await routes()
+  expect(
+    edges.filter(({ id }) => before[id] !== after[id]).map(({ id }) => id)
+  ).toEqual([])
+})
+
 test.describe('local Supabase integration', () => {
   test.skip(
     process.env.KLYRO_TEST_SUPABASE !== '1',
