@@ -12,7 +12,7 @@ testing, accessibility improvements, and code changes.
 
 ### Prerequisites
 
-- Node.js 20 or later
+- Node.js 22 or later
 - pnpm 9.15.9
 - Git
 - A local or hosted Supabase project
