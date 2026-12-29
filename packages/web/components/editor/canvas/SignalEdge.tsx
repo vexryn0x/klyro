@@ -1,6 +1,9 @@
 import { useMemo } from 'react'
-import { type EdgeProps, useEdges } from '@xyflow/react'
-import { computeManhattanDetails } from '@/lib/manhattanRouter'
+import type { Edge, EdgeProps } from '@xyflow/react'
+import {
+  computeManhattanDetails,
+  type ManhattanRouteResult,
+} from '@/lib/manhattanRouter'
 import { useBoardStore } from '@/stores/useBoardStore'
 import { useEditorEdgesStore } from '@/stores/useEditorEdgesStore'
 
@@ -74,7 +77,8 @@ export default function SignalEdge({
   targetX,
   targetY,
   selected,
-}: EdgeProps) {
+  data,
+}: EdgeProps<Edge<{ route?: ManhattanRouteResult }>>) {
   const activeTool = useBoardStore((s) => s.activeTool)
   const isDeleteMode = activeTool === 'delete'
 
@@ -85,19 +89,35 @@ export default function SignalEdge({
   const isAnyHovered = Boolean(hoveredEdgeId)
   const isDeleteHighlight = isDeleteMode && isThisHovered
 
-  const edges = useEdges()
-  const edgeIndex = edges.findIndex((e) => e.id === id)
-
   const { waypoints, path: edgePath } = useMemo(
     () =>
+      data?.route ??
       computeManhattanDetails(
         { x: sourceX, y: sourceY },
         { x: targetX, y: targetY },
-        edges,
-        id,
-        edgeIndex >= 0 ? edgeIndex : 0
+        [
+          {
+            id,
+            source,
+            sourceHandle: sourceHandleId,
+            target,
+            targetHandle: targetHandleId,
+          },
+        ],
+        id
       ),
-    [sourceX, sourceY, targetX, targetY, edges, id, edgeIndex]
+    [
+      data,
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      id,
+      source,
+      sourceHandleId,
+      target,
+      targetHandleId,
+    ]
   )
 
   const netColor = useMemo(
