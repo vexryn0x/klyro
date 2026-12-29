@@ -104,6 +104,9 @@ production, run `pnpm build` from the repository root.
 | [`packages/web`](packages/web)   | Next.js editor, Board UI, K-Map, FSM, PLD, and Supabase integration            |
 | [`packages/core`](packages/core) | Shared TypeScript Board simulator, IC catalog, net compiler, and PLD evaluator |
 
+See the [architecture guide](docs/architecture.md) for package boundaries,
+Board simulation, and project saves.
+
 ## Contributing
 
 Contributions to Klyro are welcome.
