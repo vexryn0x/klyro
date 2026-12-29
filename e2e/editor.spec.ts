@@ -24,6 +24,25 @@ async function setSop(page: Page, value: string) {
   await input.press('Enter')
 }
 
+async function openDFlipFlopLab(page: Page) {
+  await page.goto(path(randomUUID(), 'board'))
+  await page.getByText('Sequential labs', { exact: true }).click()
+  await page.getByRole('button', { name: 'Open in new project' }).click()
+  await page.waitForURL('**?lab=d')
+  return new URL(page.url()).pathname.split('/').at(-1)!
+}
+
+function draftWireIds(page: Page, project: string) {
+  return page.evaluate((projectId) => {
+    const session = sessionStorage.getItem('klyro-editor-session')
+    const draft = JSON.parse(
+      localStorage.getItem(`klyro-draft-v1:guest:${projectId}:${session}`) ??
+        '{}'
+    )
+    return draft.board?.value.edges.map((edge: { id: string }) => edge.id) ?? []
+  }, project)
+}
+
 async function createUser(context: BrowserContext) {
   const server = await request.newContext({
     baseURL: backend,
@@ -511,11 +530,7 @@ for (const removal of ['Properties panel', 'Canvas Delete mode'] as const) {
   test(`Board removes only the IC and its attached wires from ${removal}`, async ({
     page,
   }) => {
-    await page.goto(path(randomUUID(), 'board'))
-    await page.getByText('Sequential labs', { exact: true }).click()
-    await page.getByRole('button', { name: 'Open in new project' }).click()
-    await page.waitForURL('**?lab=d')
-    const project = new URL(page.url()).pathname.split('/').at(-1)!
+    const project = await openDFlipFlopLab(page)
     const canvas = page.locator('.canvas-container')
     const chip = canvas.locator('.react-flow__node[data-id="ic-chip-1"]')
     const edges = canvas.locator('.react-flow__edge')
@@ -552,32 +567,102 @@ for (const removal of ['Properties panel', 'Canvas Delete mode'] as const) {
       await chip.getByText('74LS74', { exact: true }).click()
     }
     await expect(chip.getByText('IC BASE 1', { exact: true })).toBeVisible()
-    await expect
-      .poll(() =>
-        page.evaluate((projectId) => {
-          const session = sessionStorage.getItem('klyro-editor-session')
-          const draft = JSON.parse(
-            localStorage.getItem(
-              `klyro-draft-v1:guest:${projectId}:${session}`
-            ) ?? '{}'
-          )
-          return draft.board?.value.edges.map((edge: { id: string }) => edge.id)
-        }, project)
-      )
-      .toEqual([unrelatedId])
+    await expect.poll(() => draftWireIds(page, project)).toEqual([unrelatedId])
     await expect(edges).toHaveCount(1)
     await expect(unrelated).toBeAttached()
   })
 }
 
+test('Board history cannot restore wires after removing an IC or resetting the Board', async ({
+  page,
+}) => {
+  const project = await openDFlipFlopLab(page)
+  const canvas = page.locator('.canvas-container')
+  const chip = canvas.locator('.react-flow__node[data-id="ic-chip-1"]')
+  const edges = canvas.locator('.react-flow__edge')
+  await expect(edges).toHaveCount(7)
+  await page.keyboard.press('d')
+  await chip.getByText('74LS74', { exact: true }).click()
+  await expect(chip.getByText('IC BASE 1', { exact: true })).toBeVisible()
+
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(() => draftWireIds(page, project)).toEqual([])
+  await page.keyboard.press('ControlOrMeta+y')
+  await expect.poll(() => draftWireIds(page, project)).toEqual([])
+
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Reset lab', exact: true }).click()
+  await expect(edges).toHaveCount(7)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(edges).toHaveCount(7)
+  await page
+    .getByTitle('Reset Board — clears all ICs, wires, and inputs')
+    .click()
+  await expect(chip.getByText('IC BASE 1', { exact: true })).toBeVisible()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(() => draftWireIds(page, project)).toEqual([])
+  await page.keyboard.press('ControlOrMeta+Shift+z')
+  await expect.poll(() => draftWireIds(page, project)).toEqual([])
+  await expect(edges).toHaveCount(0)
+})
+
+test('Board keyboard shortcuts undo and redo live wire edits', async ({
+  page,
+}) => {
+  const project = await openDFlipFlopLab(page)
+  const canvas = page.locator('.canvas-container')
+  await expect(canvas.locator('.react-flow__edge')).toHaveCount(7)
+  await canvas.locator('.react-flow__controls-fitview').click()
+
+  const connect = async (
+    sourcePin: string,
+    chip: string,
+    targetPin: string
+  ) => {
+    await page.keyboard.press('w')
+    const source = canvas.locator(
+      `[data-nodeid="main-input-clock-panel"][data-handleid="${sourcePin}"]`
+    )
+    const target = canvas.locator(
+      `[data-nodeid="${chip}"][data-handleid="${targetPin}"]`
+    )
+    await source.dragTo(target)
+    const id = `xy-edge__main-input-clock-panel-${sourcePin}-${chip}-${targetPin}`
+    const edge = canvas.locator(`.react-flow__edge[data-id="${id}"]`)
+    await expect(edge).toBeAttached()
+    return { id, edge }
+  }
+
+  const installed = await connect('input-15', 'ic-chip-1', 'pin-12')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(installed.edge).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+Shift+z')
+  await expect(installed.edge).toBeAttached()
+
+  const prewired = await connect('input-14', 'ic-chip-2', 'pin-1')
+  const anchor = await prewired.edge.locator('path[id]').evaluate((element) => {
+    const path = element as SVGPathElement
+    const point = path.getPointAtLength(path.getTotalLength() - 10)
+    const screen = point.matrixTransform(path.getScreenCTM()!)
+    return { x: screen.x, y: screen.y }
+  })
+  await page.keyboard.press('d')
+  await page.mouse.click(anchor.x, anchor.y)
+  await expect(prewired.edge).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(() => draftWireIds(page, project)).toContain(prewired.id)
+  await expect(prewired.edge).toBeAttached()
+  await expect(installed.edge).toBeAttached()
+  await page.keyboard.press('ControlOrMeta+y')
+  await expect(prewired.edge).toHaveCount(0)
+  await expect(installed.edge).toBeAttached()
+})
+
 test('Board panel controls stay inside and wire handles stay aligned', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(path(randomUUID(), 'board'))
-  await page.getByText('Sequential labs', { exact: true }).click()
-  await page.getByRole('button', { name: 'Open in new project' }).click()
-  await page.waitForURL('**?lab=d')
+  await openDFlipFlopLab(page)
   const flow = page.locator('.canvas-container .react-flow')
   const canvasClipping = () =>
     flow.evaluate((element) => {

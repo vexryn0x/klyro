@@ -190,7 +190,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       })),
     })),
   resetBoard: () => {
-    useEditorEdgesStore.getState().setEdges([])
+    useEditorEdgesStore.getState().replaceEdges([])
     set({
       activeTool: 'select',
       isPowerOn: true,
