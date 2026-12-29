@@ -31,8 +31,8 @@ export const BOARD = {
   WORKSPACE_Y: 150,
   WORKSPACE_HEIGHT: 420,
   WORKSPACE_BOTTOM: 570,
-  OUTPUT_BOTTOM_Y: 142,
-  INPUT_TOP_Y: 578,
+  OUTPUT_BOTTOM_Y: 130,
+  INPUT_TOP_Y: 590,
   CHIP_SLOTS: [
     { left: 160, right: 310, top: 250, bottom: 470, center: 235 },
     { left: 410, right: 560, top: 250, bottom: 470, center: 485 },
@@ -83,9 +83,9 @@ export function resolveHandlePosition(
 
   // 1. Output Panel (Top): Pins 15 down to 0, then VCC
   if (nodeId === 'main-output-panel') {
-    const startX = 85
+    const startX = 86
     const pitch = 40
-    const handleY = 142
+    const handleY = BOARD.OUTPUT_BOTTOM_Y
     if (!handleId) return { x: startX, y: handleY }
     if (handleId === 'pin-VCC') {
       return { x: startX + 16 * pitch, y: handleY }
@@ -100,12 +100,12 @@ export function resolveHandlePosition(
 
   // 2. Input & Clock Panel (Bottom): Pins 15 down to 0, GND, Clocks
   if (nodeId === 'main-input-clock-panel') {
-    const startX = 85
+    const startX = 86
     const pitch = 40
-    const handleY = 578
+    const handleY = BOARD.INPUT_TOP_Y
     if (!handleId) return { x: startX, y: handleY }
     if (handleId === 'input-gnd') {
-      return { x: startX + 15 * pitch + 49, y: handleY }
+      return { x: startX + 16 * pitch + 16, y: handleY }
     }
     if (handleId.startsWith('input-')) {
       const pinNum = parseInt(handleId.replace('input-', ''), 10)
@@ -115,13 +115,14 @@ export function resolveHandlePosition(
       }
     }
     if (handleId.startsWith('clock-')) {
+      const firstClockX = 1018
       const clockMap: Record<string, number> = {
-        'clock-10': 990,
-        'clock-5': 1040,
-        'clock-1': 1090,
-        'clock-0.5': 1140,
+        'clock-10': firstClockX,
+        'clock-5': firstClockX + pitch,
+        'clock-1': firstClockX + 2 * pitch,
+        'clock-0.5': firstClockX + 3 * pitch,
       }
-      return { x: clockMap[handleId] ?? 990, y: handleY }
+      return { x: clockMap[handleId] ?? firstClockX, y: handleY }
     }
     return { x: startX, y: handleY }
   }

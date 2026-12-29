@@ -507,6 +507,138 @@ test('opens a prewired sequential lab and records a real counter pulse', async (
   await expect(page.getByTitle('Pin 0: 1', { exact: true })).toBeVisible()
 })
 
+test('Board panel controls stay inside and wire handles stay aligned', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(path(randomUUID(), 'board'))
+  await page.getByText('Sequential labs', { exact: true }).click()
+  await page.getByRole('button', { name: 'Open in new project' }).click()
+  await page.waitForURL('**?lab=d')
+  const flow = page.locator('.canvas-container .react-flow')
+  const canvasClipping = () =>
+    flow.evaluate((element) => {
+      const canvas = element.getBoundingClientRect()
+      const panels = element.querySelectorAll(
+        '[data-id="main-input-clock-panel"], [data-id="main-output-panel"]'
+      )
+      return Math.max(
+        ...Array.from(panels, (panel) => {
+          const bounds = panel.getBoundingClientRect()
+          return Math.max(
+            canvas.left - bounds.left,
+            bounds.right - canvas.right,
+            canvas.top - bounds.top,
+            bounds.bottom - canvas.bottom
+          )
+        })
+      )
+    })
+  // Reload to exercise the initial fit with the lab already expanded.
+  await page.reload()
+  await expect(
+    flow.locator('.react-flow__handle[data-handleid="input-15"]')
+  ).toBeVisible()
+  await expect.poll(canvasClipping).toBeLessThanOrEqual(1)
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.addStyleTag({ content: 'html { font-size: 24px; }' })
+  await page.locator('.react-flow__controls-fitview').click()
+  await expect.poll(canvasClipping).toBeLessThanOrEqual(1)
+  await page.keyboard.press('w')
+  await expect(page.locator('.tool-wire')).toBeVisible()
+
+  for (const [id, dock, pinCount] of [
+    ['main-input-clock-panel', 'top', 21],
+    ['main-output-panel', 'bottom', 17],
+  ] as const) {
+    const panel = page.locator(`.react-flow__node[data-id="${id}"] > div`)
+    await expect(panel.locator('.react-flow__handle')).toHaveCount(pinCount)
+    const geometry = await panel.evaluate((element, edge) => {
+      const panel = element.getBoundingClientRect()
+      const overflow = [...element.querySelectorAll('div, span, button')].map(
+        (control) => {
+          const bounds = control.getBoundingClientRect()
+          return Math.max(
+            panel.left - bounds.left,
+            bounds.right - panel.right,
+            panel.top - bounds.top,
+            bounds.bottom - panel.bottom
+          )
+        }
+      )
+      const offsets = [...element.querySelectorAll('.react-flow__handle')].map(
+        (handle) => {
+          const bounds = handle.getBoundingClientRect()
+          return Math.abs(bounds[edge] - panel[edge])
+        }
+      )
+      return {
+        overflow: Math.max(...overflow),
+        handleOffset: Math.max(...offsets),
+      }
+    }, dock)
+    expect(geometry.overflow).toBeLessThanOrEqual(1)
+    expect(geometry.handleOffset).toBeLessThanOrEqual(1)
+  }
+
+  const clockCaption = page.getByText('CLOCK SECTION', { exact: true })
+  const selectedClock = page.getByTitle('Frequency: 1 Hz (Active / Selected)')
+  const captionBounds = (await clockCaption.boundingBox())!
+  const selectedClockBounds = (await selectedClock.boundingBox())!
+  expect(selectedClockBounds.y + selectedClockBounds.height).toBeLessThan(
+    captionBounds.y
+  )
+  const canvasBounds = (await flow.boundingBox())!
+  const hintBounds = (await page.locator('.canvas-hint').boundingBox())!
+  expect(hintBounds.y).toBeGreaterThanOrEqual(
+    canvasBounds.y + canvasBounds.height - 1
+  )
+  await page.locator('.canvas-container').screenshot({
+    path: test.info().outputPath('board-panel-layout.png'),
+  })
+
+  for (const [node, pin] of [
+    ['main-input-clock-panel', 'input-15'],
+    ['main-input-clock-panel', 'clock-0.5'],
+    ['main-output-panel', 'pin-15'],
+  ]) {
+    const handle = page.locator(
+      `[data-nodeid="${node}"][data-handleid="${pin}"]`
+    )
+    const before = await handle.boundingBox()
+    await handle.hover()
+    expect(await handle.boundingBox()).toEqual(before)
+  }
+
+  const source = page.locator(
+    '[data-nodeid="main-input-clock-panel"][data-handleid="input-15"]'
+  )
+  const target = page.locator(
+    '[data-nodeid="ic-chip-1"][data-handleid="pin-12"]'
+  )
+  const sourceBounds = (await source.boundingBox())!
+  const targetBounds = (await target.boundingBox())!
+  await page.mouse.move(
+    sourceBounds.x + sourceBounds.width / 2,
+    sourceBounds.y + sourceBounds.height / 2
+  )
+  await page.mouse.down()
+  await page.mouse.move(
+    targetBounds.x + targetBounds.width / 2,
+    targetBounds.y + targetBounds.height / 2,
+    { steps: 8 }
+  )
+  const connectionPreview = flow.locator('.react-flow__connection-path')
+  await expect(connectionPreview).toHaveCSS('stroke-width', '3px')
+  await page.mouse.up()
+  await expect(connectionPreview).toHaveCount(0)
+  await expect(
+    page.locator(
+      '.react-flow__edge[data-id="xy-edge__main-input-clock-panel-input-15-ic-chip-1-pin-12"]'
+    )
+  ).toBeAttached()
+})
+
 test.describe('local Supabase integration', () => {
   test.skip(
     process.env.KLYRO_TEST_SUPABASE !== '1',

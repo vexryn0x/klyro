@@ -491,6 +491,11 @@ body {
   background-color: var(--background) !important;
 }
 
+.canvas-container .react-flow__connection-path {
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
 .canvas-container .canvas-controls {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -551,26 +556,49 @@ body {
 .canvas-hint {
   font-size: 11px;
   user-select: none;
-  margin-bottom: 0.5rem;
-  display: block;
-  color: rgba(90, 95, 115, 0.5);
+  padding: 4px 8px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-secondary);
 }
 
-.canvas-dark .canvas-hint {
-  color: rgba(139, 143, 168, 0.5);
+.board-io-panel {
+  /* Panel spacing uses the same canvas units as the fixed Board geometry. */
+  --spacing: 4px;
 }
 
 .react-flow__handle {
   transition: background 150ms;
 }
 
+.react-flow__handle.board-io-handle {
+  width: 10px;
+  height: 18px;
+  border: 1px solid #263943;
+  background: linear-gradient(90deg, #41545e, #aebfc6, #41545e);
+  transform: translateX(-50%);
+}
+
+.board-io-handle.react-flow__handle-top {
+  top: -1px;
+  border-radius: 0 0 4px 4px;
+}
+
+.board-io-handle.react-flow__handle-bottom {
+  bottom: -1px;
+  border-radius: 4px 4px 0 0;
+}
+
 .react-flow__handle:hover {
-  transform: none !important;
   box-shadow: none !important;
 }
 
 .react-flow__handle-connecting {
   background: #22c55e !important;
+}
+
+.react-flow__handle:hover:not(.board-io-handle),
+.react-flow__handle-connecting:not(.board-io-handle) {
   transform: none !important;
 }
 

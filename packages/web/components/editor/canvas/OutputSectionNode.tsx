@@ -23,13 +23,13 @@ export default function OutputSectionNode({
   const isPowerOn = data.isPowerOn ?? true
   return (
     <div
-      className="relative bg-[#0ca5d7] rounded-xl shadow-lg border border-[#0a8cb8] px-6 py-4 flex items-center select-none"
+      className="board-io-panel relative bg-[#0ca5d7] rounded-xl shadow-lg border border-[#0a8cb8] px-6 flex items-center select-none"
       style={{ width: '1400px', height: '110px', color: '#111' }}
     >
       <div className="absolute top-2 left-[25%] transform -translate-x-1/2 text-[11px] font-black tracking-wider text-[#054358]">
         OUTPUT SECTION
       </div>
-      <div className="flex items-center gap-4.5 mt-3">
+      <div className="flex shrink-0 self-stretch gap-4.5">
         {PINS.map((pinName) => {
           const signal = isPowerOn
             ? pinName === 'VCC'
@@ -39,7 +39,7 @@ export default function OutputSectionNode({
           return (
             <div
               key={pinName}
-              className="flex flex-col items-center justify-between h-13.5 w-5.5 relative"
+              className="relative flex w-5.5 flex-col items-center justify-between py-6.5"
             >
               <span className="text-[10px] font-bold text-[#054358]">
                 {pinName}
@@ -60,18 +60,11 @@ export default function OutputSectionNode({
                   }`}
                 />
               </div>
-              <div className="w-1 h-2.5 bg-zinc-400 rounded-sm shadow border border-zinc-600" />
               <Handle
                 type="source"
                 position={Position.Bottom}
                 id={`pin-${pinName}`}
-                style={{
-                  bottom: '-12px',
-                  background: '#333',
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                }}
+                className="board-io-handle"
               />
             </div>
           )
