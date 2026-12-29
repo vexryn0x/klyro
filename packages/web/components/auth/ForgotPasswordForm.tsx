@@ -1,8 +1,15 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Loader2, AlertCircle, CheckCircle2, KeyRound } from 'lucide-react'
+import {
+  ArrowLeft,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  KeyRound,
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useCooldown } from '@/components/hooks/useCooldown'
 import NProgress from 'nprogress'
@@ -15,7 +22,7 @@ export default function ForgotPasswordForm() {
   const [success, setSuccess] = useState<string | null>(null)
   const cooldown = useCooldown('forgot_password', 60)
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const trimmed = email.trim()
     if (!trimmed) {
@@ -24,7 +31,9 @@ export default function ForgotPasswordForm() {
     }
 
     if (cooldown.isCoolingDown) {
-      setError(`Please wait ${cooldown.secondsLeft}s before requesting another reset email.`)
+      setError(
+        `Please wait ${cooldown.secondsLeft}s before requesting another reset email.`
+      )
       return
     }
 
@@ -34,9 +43,12 @@ export default function ForgotPasswordForm() {
     setSuccess(null)
 
     const siteUrl = typeof window !== 'undefined' ? window.location.origin : ''
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmed, {
-      redirectTo: `${siteUrl}/account/change-password`,
-    })
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+      trimmed,
+      {
+        redirectTo: `${siteUrl}/account/change-password`,
+      }
+    )
 
     NProgress.done()
     setLoading(false)
@@ -45,7 +57,9 @@ export default function ForgotPasswordForm() {
       setError(resetError.message)
     } else {
       cooldown.startCooldown(60)
-      setSuccess(`Password reset instructions and verification code sent to ${trimmed}. Check your inbox!`)
+      setSuccess(
+        `Password reset instructions and verification code sent to ${trimmed}. Check your inbox!`
+      )
     }
   }
 
@@ -60,7 +74,8 @@ export default function ForgotPasswordForm() {
           Reset password
         </h1>
         <p className="text-neutral-500 text-sm">
-          Enter your email address and we&apos;ll send you a secure link to reset your password.
+          Enter your email address and we&apos;ll send you a secure link to
+          reset your password.
         </p>
       </div>
 
@@ -103,7 +118,8 @@ export default function ForgotPasswordForm() {
           className="px-4 py-2.5 bg-white dark:bg-[#111111] text-neutral-900 dark:text-white border border-neutral-300 dark:border-neutral-700/60 rounded-lg outline-none transition-all duration-200 focus:border-[#4F6EF7] focus:ring-2 focus:ring-[#4F6EF7]/20 placeholder:text-neutral-400 dark:placeholder:text-neutral-600"
         />
         <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-          Rate limit: 1 reset email every 60 seconds to protect account security.
+          Rate limit: 1 reset email every 60 seconds to protect account
+          security.
         </p>
       </div>
 
@@ -130,4 +146,3 @@ export default function ForgotPasswordForm() {
     </form>
   )
 }
-

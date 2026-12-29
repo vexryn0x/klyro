@@ -5,7 +5,7 @@ circuits on a virtual breadboard, inspect waveforms, simplify Boolean
 expressions, and design finite-state machines and programmable logic.
 
 [Open Klyro](https://klyro.live/) · [Changelog](CHANGELOG.md) ·
-[Report an issue](https://github.com/Kernel0x19/klyro/issues) ·
+[Report an issue](https://github.com/vexryn0x/klyro/issues) ·
 [AGPL-3.0 license](LICENSE)
 
 ## What you can do
@@ -36,7 +36,6 @@ expressions, and design finite-state machines and programmable logic.
 - **Keep and share your work** with browser drafts, signed-in project saves,
   and PNG exports for Board, K-Map, and FSM views.
 
-
 ## Try the editor
 
 Open Klyro in a desktop or laptop browser and select **Open Board** or **Open K-Map**.
@@ -54,12 +53,12 @@ Open Klyro in a desktop or laptop browser and select **Open Board** or **Open K-
 
 ## Run locally
 
-You’ll need Node.js 20 or later, pnpm `9.15.9`, and a hosted or local Supabase project.
+You’ll need Node.js 22 or later, pnpm `9.15.9`, and a hosted or local Supabase project.
 
 ### Install dependencies
 
 ```sh
-git clone https://github.com/Kernel0x19/klyro.git
+git clone https://github.com/vexryn0x/klyro.git
 cd klyro
 pnpm install
 ```
@@ -100,23 +99,21 @@ production, run `pnpm build` from the repository root.
 
 ## Repository layout
 
-| Path | Contents |
-| --- | --- |
-| [`packages/web`](packages/web) | Next.js editor, Board UI, K-Map, FSM, PLD, and Supabase integration |
+| Path                             | Contents                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| [`packages/web`](packages/web)   | Next.js editor, Board UI, K-Map, FSM, PLD, and Supabase integration            |
 | [`packages/core`](packages/core) | Shared TypeScript Board simulator, IC catalog, net compiler, and PLD evaluator |
 
 ## Contributing
 
-Open a [GitHub issue](https://github.com/Kernel0x19/klyro/issues) to report a bug
-or propose a change. For circuit bugs, include the IC part numbers, pin
-connections, and expected and observed outputs. For K-map bugs, include the
-expression or truth table. In a pull request, describe how you verified the
-behavior you changed.
+Contributions to Klyro are welcome.
 
-Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and
-`pnpm --filter @klyro/web build --turbopack` before opening a pull request.
-See the [web test instructions](packages/web/README.md#development-scripts) for
-the Playwright checks.
+Read the [contributing guidelines](CONTRIBUTING.md) for
+development setup, coding standards, testing requirements,
+and the pull request process.
+
+- [Report a bug](https://github.com/vexryn0x/klyro/issues/new/choose)
+- [Browse open issues](https://github.com/vexryn0x/klyro/issues)
 
 ## License
 

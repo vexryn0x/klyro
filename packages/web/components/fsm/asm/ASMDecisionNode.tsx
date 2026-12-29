@@ -6,11 +6,19 @@ interface ASMDecisionNodeData {
   condition: string
 }
 
-export default function ASMDecisionNode({ data }: { data: ASMDecisionNodeData }) {
+export default function ASMDecisionNode({
+  data,
+}: {
+  data: ASMDecisionNodeData
+}) {
   return (
     <div className="relative flex items-center justify-center h-full w-full select-none font-mono">
       {/* SVG Diamond */}
-      <svg viewBox="0 0 130 62" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible pointer-events-none">
+      <svg
+        viewBox="0 0 130 62"
+        preserveAspectRatio="none"
+        className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+      >
         <polygon
           points="65,2 128,31 65,60 2,31"
           className="fill-surface stroke-amber-500 stroke-2 drop-shadow-md"
@@ -18,7 +26,10 @@ export default function ASMDecisionNode({ data }: { data: ASMDecisionNodeData })
       </svg>
 
       {/* Condition Variable Text inside Diamond */}
-      <div title={data.condition} className="relative z-10 max-w-[74%] truncate px-1 text-center text-sm font-bold text-amber-800 dark:text-amber-300">
+      <div
+        title={data.condition}
+        className="relative z-10 max-w-[74%] truncate px-1 text-center text-sm font-bold text-amber-800 dark:text-amber-300"
+      >
         {data.condition}
       </div>
 

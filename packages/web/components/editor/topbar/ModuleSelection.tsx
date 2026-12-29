@@ -1,6 +1,10 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { EDITOR_MODULES, resolveEditorModule, type EditorModule } from '@/lib/editorModules'
+import {
+  EDITOR_MODULES,
+  resolveEditorModule,
+  type EditorModule,
+} from '@/lib/editorModules'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import ModuleTransitionOverlay from './ModuleTransitionOverlay'
 
@@ -8,7 +12,9 @@ interface ModuleSelectionProps {
   initialModule?: EditorModule | undefined
 }
 
-export default function ModuleSelection({ initialModule }: ModuleSelectionProps = {}) {
+export default function ModuleSelection({
+  initialModule,
+}: ModuleSelectionProps = {}) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const pathname = usePathname()
@@ -40,7 +46,8 @@ export default function ModuleSelection({ initialModule }: ModuleSelectionProps 
     // Show loading overlay immediately
     setPendingModule(module)
 
-    const target = module === 'board' ? pathname : `${pathname}?module=${module}`
+    const target =
+      module === 'board' ? pathname : `${pathname}?module=${module}`
     router.push(target, { scroll: false })
   }
 
@@ -52,7 +59,11 @@ export default function ModuleSelection({ initialModule }: ModuleSelectionProps 
         onSettled={() => setPendingModule(null)}
       />
 
-      <div role="group" aria-label="Editor module" className="flex shrink-0 items-center justify-center gap-4 md:gap-6 xl:gap-10">
+      <div
+        role="group"
+        aria-label="Editor module"
+        className="flex shrink-0 items-center justify-center gap-4 md:gap-6 xl:gap-10"
+      >
         {EDITOR_MODULES.map(({ id, label }) => (
           <button
             key={id}

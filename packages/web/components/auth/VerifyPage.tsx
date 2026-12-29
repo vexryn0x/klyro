@@ -8,7 +8,11 @@ interface VerifyPageProps {
   message?: string | undefined
 }
 
-export default async function VerifyPage({ type, email, message }: VerifyPageProps) {
+export default async function VerifyPage({
+  type,
+  email,
+  message,
+}: VerifyPageProps) {
   const starCount = await getGitHubStars()
 
   return (

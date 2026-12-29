@@ -8,18 +8,19 @@ Built with **Next.js 15 (Turbopack, App Router)**, **React 19**, **Tailwind CSS 
 
 ## Architecture
 
-| Area | Responsibility |
-| --- | --- |
-| `app/editor/[projectId]/` | Unified Board, K-Map, FSM, and PLD editor |
-| `components/editor/` | React Flow Board, waveform UI, sequential labs, and project sync |
-| `components/kmap/`, `components/fsm/`, `components/pld/` | Editors and read-only visualizations |
-| `lib/simulationEngine.ts` | Adapter from React Flow wires and editor state to the core simulator |
-| `lib/circuitService.ts`, `lib/projectState.ts` | Supabase save calls, section snapshots, and drafts |
-| `@klyro/core` | IC definitions, four-state Board simulation, and PLD evaluation |
+| Area                                                     | Responsibility                                                       |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `app/editor/[projectId]/`                                | Unified Board, K-Map, FSM, and PLD editor                            |
+| `components/editor/`                                     | React Flow Board, waveform UI, sequential labs, and project sync     |
+| `components/kmap/`, `components/fsm/`, `components/pld/` | Editors and read-only visualizations                                 |
+| `lib/simulationEngine.ts`                                | Adapter from React Flow wires and editor state to the core simulator |
+| `lib/circuitService.ts`, `lib/projectState.ts`           | Supabase save calls, section snapshots, and drafts                   |
+| `@klyro/core`                                            | IC definitions, four-state Board simulation, and PLD evaluation      |
 
 ## Key Systems
 
 ### 1. Virtual Breadboard & Canvas (`@xyflow/react`)
+
 - **3-Zone Layout**:
   - **Outputs (Top)**: 16 output pins with real-time LEDs, master power toggle, and a 2-digit 7-segment hex display (`00`–`FF`).
   - **Breadboard Workspace (Middle)**: 5 standardized 20-pin DIP IC sockets labeled with part numbers and connection handles.
@@ -37,6 +38,7 @@ Built with **Next.js 15 (Turbopack, App Router)**, **React 19**, **Tailwind CSS 
   - Select (`V`), Wire (`W`), Delete (`D`), Pan (`H`).
 
 ### 2. K-Map Visualizer & Circuit Synthesizer
+
 - **2 to 5-Variable Karnaugh Maps**:
   - Supports 2, 3, 4, and 5-variable (dual 4×4 half-maps) K-Maps with Gray-code coordinate mapping.
   - Two-way sync: Clicking K-Map cells updates the truth table; editing the truth table updates the K-Map.
@@ -55,6 +57,7 @@ Built with **Next.js 15 (Turbopack, App Router)**, **React 19**, **Tailwind CSS 
   - Offers a confirmation dialog (`BuildCircuitModal.tsx`) to create a new project or overwrite the current board.
 
 ### 3. FSM Builder & ASM Chart Generator (`components/fsm/`, `lib/fsm/`)
+
 - **Visual State Diagram Canvas**:
   - **Symmetrical circular layout** (`applySymmetricalLayout`): positions state bubbles in a regular polygon with initial state $S_0$ anchored at the top 12 o'clock apex.
   - **Radial outward self-loops**: self-loops point cleanly away from the center of the diagram.
@@ -128,6 +131,7 @@ select to_regprocedure('public.klyro_save_project_sections(text,jsonb)');
 If the result is null, apply the [project save migration](../../supabase/migrations/20261206000100_save_project_sections.sql) once the baseline migration is in place. If the function exists and has the correct parameter names, run `notify pgrst, 'reload schema';` in that project's SQL Editor and retry Save.
 
 ### Auth Configuration
+
 1. In the Supabase Dashboard, go to **Authentication -> URL Configuration**.
 2. Set **Site URL** to `http://localhost:3000`.
 3. Add `http://localhost:3000/auth/callback` to **Redirect URLs**.

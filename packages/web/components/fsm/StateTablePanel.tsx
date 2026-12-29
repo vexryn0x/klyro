@@ -1,7 +1,10 @@
 'use client'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useToastStore } from '@/stores/useToastStore'
-import { MAX_FSM_EQUATION_VARIABLES, MAX_FSM_TABLE_ROWS } from '@/lib/fsm/stateTableGenerator'
+import {
+  MAX_FSM_EQUATION_VARIABLES,
+  MAX_FSM_TABLE_ROWS,
+} from '@/lib/fsm/stateTableGenerator'
 import { useFSMStore } from '@/stores/useFSMStore'
 import {
   exportStateTableToCSV,
@@ -76,7 +79,11 @@ export default function StateTablePanel() {
           {/* Encoding selector */}
           <div className="flex items-center gap-1.5 text-xs text-text-secondary">
             <span>Encoding:</span>
-            <div className="fsm-choice-group" role="group" aria-label="State encoding">
+            <div
+              className="fsm-choice-group"
+              role="group"
+              aria-label="State encoding"
+            >
               {(['binary', 'gray', 'one-hot'] as const).map((enc) => (
                 <button
                   key={enc}
@@ -105,7 +112,11 @@ export default function StateTablePanel() {
             title="Copy as Markdown table"
             className="fsm-action"
           >
-            {copiedKey === 'md' ? <Check size={12} className="text-green-700 dark:text-green-300" /> : <Copy size={12} />}
+            {copiedKey === 'md' ? (
+              <Check size={12} className="text-green-700 dark:text-green-300" />
+            ) : (
+              <Copy size={12} />
+            )}
             Markdown
           </button>
           <button
@@ -120,7 +131,11 @@ export default function StateTablePanel() {
             title="Copy as LaTeX table"
             className="fsm-action"
           >
-            {copiedKey === 'latex' ? <Check size={12} className="text-green-700 dark:text-green-300" /> : <FileCode size={12} />}
+            {copiedKey === 'latex' ? (
+              <Check size={12} className="text-green-700 dark:text-green-300" />
+            ) : (
+              <FileCode size={12} />
+            )}
             LaTeX
           </button>
           <button
@@ -138,7 +153,10 @@ export default function StateTablePanel() {
 
       {/* Collapsible Content */}
       {!collapsed && (
-        <div id={contentId} className="p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 max-h-64 overflow-y-auto">
+        <div
+          id={contentId}
+          className="p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 max-h-64 overflow-y-auto"
+        >
           {/* Transition Table (takes 2 cols on lg) */}
           <div className="lg:col-span-2 overflow-x-auto border border-border-theme rounded bg-bg">
             <table className="w-full text-xs text-left border-collapse">
@@ -147,14 +165,20 @@ export default function StateTablePanel() {
                   <th className="px-3 py-1.5">Present State</th>
                   <th className="px-2 py-1.5 text-center">Code (Q)</th>
                   {inputs.map((inp) => (
-                    <th key={inp} className="px-2 py-1.5 text-center text-[#4F6EF7]">
+                    <th
+                      key={inp}
+                      className="px-2 py-1.5 text-center text-[#4F6EF7]"
+                    >
                       In ({inp})
                     </th>
                   ))}
                   <th className="px-3 py-1.5">Next State</th>
                   <th className="px-2 py-1.5 text-center">Code (D)</th>
                   {outputs.map((out) => (
-                    <th key={out} className="px-2 py-1.5 text-center text-green-700 dark:text-green-300">
+                    <th
+                      key={out}
+                      className="px-2 py-1.5 text-center text-green-700 dark:text-green-300"
+                    >
                       Out ({out})
                     </th>
                   ))}
@@ -163,21 +187,35 @@ export default function StateTablePanel() {
               <tbody className="divide-y divide-border-theme/40 text-text-primary">
                 {tableRows.length > 0 ? (
                   tableRows.map((r) => (
-                    <tr key={r.id} className="hover:bg-surface/50 transition-colors">
-                      <td className="px-3 py-1 font-bold">{r.presentStateName}</td>
-                      <td className="px-2 py-1 text-center text-text-secondary">{r.presentStateCode}</td>
+                    <tr
+                      key={r.id}
+                      className="hover:bg-surface/50 transition-colors"
+                    >
+                      <td className="px-3 py-1 font-bold">
+                        {r.presentStateName}
+                      </td>
+                      <td className="px-2 py-1 text-center text-text-secondary">
+                        {r.presentStateCode}
+                      </td>
                       {inputs.map((inp) => (
-                        <td key={inp} className="px-2 py-1 text-center font-bold text-label">
+                        <td
+                          key={inp}
+                          className="px-2 py-1 text-center font-bold text-label"
+                        >
                           {r.inputs[inp] ?? 0}
                         </td>
                       ))}
                       <td className="px-3 py-1 font-bold">{r.nextStateName}</td>
-                      <td className="px-2 py-1 text-center text-text-secondary">{r.nextStateCode}</td>
+                      <td className="px-2 py-1 text-center text-text-secondary">
+                        {r.nextStateCode}
+                      </td>
                       {outputs.map((out) => (
                         <td
                           key={out}
                           className={`px-2 py-1 text-center font-bold ${
-                            r.outputs[out] === 1 ? 'text-green-700 dark:text-green-300' : 'text-text-secondary'
+                            r.outputs[out] === 1
+                              ? 'text-green-700 dark:text-green-300'
+                              : 'text-text-secondary'
                           }`}
                         >
                           {r.outputs[out] ?? 0}
@@ -187,8 +225,13 @@ export default function StateTablePanel() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={4 + inputs.length + outputs.length} className="px-4 py-3 text-center text-text-secondary italic">
-                      {stateCount ? `The table exceeds ${MAX_FSM_TABLE_ROWS} rows. Reduce the number of states or inputs.` : 'Add a state to generate its transition table.'}
+                    <td
+                      colSpan={4 + inputs.length + outputs.length}
+                      className="px-4 py-3 text-center text-text-secondary italic"
+                    >
+                      {stateCount
+                        ? `The table exceeds ${MAX_FSM_TABLE_ROWS} rows. Reduce the number of states or inputs.`
+                        : 'Add a state to generate its transition table.'}
                     </td>
                   </tr>
                 )}
@@ -224,7 +267,10 @@ export default function StateTablePanel() {
                       className="text-neutral-400 hover:text-text-primary p-1 rounded hover:bg-neutral-800 transition-colors shrink-0"
                     >
                       {copiedKey === eq.variable ? (
-                        <Check size={12} className="text-green-700 dark:text-green-300" />
+                        <Check
+                          size={12}
+                          className="text-green-700 dark:text-green-300"
+                        />
                       ) : (
                         <Copy size={12} />
                       )}

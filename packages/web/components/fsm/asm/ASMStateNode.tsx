@@ -13,14 +13,29 @@ export default function ASMStateNode({ data }: { data: ASMStateNodeData }) {
 
   return (
     <div className="relative h-full w-full border-2 border-[#4F6EF7] bg-surface rounded-sm shadow-md font-mono select-none">
-      <div className={`flex items-center justify-between gap-2 bg-[#4F6EF7]/15 px-2.5 text-sm font-bold text-text-primary ${outputList.length ? 'border-b border-border-theme py-1' : 'h-full'}`}>
-        <span title={data.name} className="truncate">{data.name}</span>
-        {data.code && <span className="shrink-0 text-[var(--fsm-chart-label)]">[{data.code}]</span>}
+      <div
+        className={`flex items-center justify-between gap-2 bg-[#4F6EF7]/15 px-2.5 text-sm font-bold text-text-primary ${outputList.length ? 'border-b border-border-theme py-1' : 'h-full'}`}
+      >
+        <span title={data.name} className="truncate">
+          {data.name}
+        </span>
+        {data.code && (
+          <span className="shrink-0 text-[var(--fsm-chart-label)]">
+            [{data.code}]
+          </span>
+        )}
       </div>
       {outputList.length > 0 && (
         <div className="flex flex-wrap justify-center gap-x-2 px-2 py-1 text-xs">
           {outputList.map(([name, value]) => (
-            <span key={name} className={value === 1 ? 'font-bold text-green-700 dark:text-green-300' : 'text-text-secondary'}>
+            <span
+              key={name}
+              className={
+                value === 1
+                  ? 'font-bold text-green-700 dark:text-green-300'
+                  : 'text-text-secondary'
+              }
+            >
               {name}={value}
             </span>
           ))}

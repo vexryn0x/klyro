@@ -1,4 +1,8 @@
 'use client'
+import type {
+  DragEvent as ReactDragEvent,
+  MouseEvent as ReactMouseEvent,
+} from 'react'
 import { useMemo, useEffect, useState, useRef, useCallback } from 'react'
 import {
   ReactFlow,
@@ -25,7 +29,11 @@ import SignalEdge from './canvas/SignalEdge'
 import { useToastStore } from '@/stores/useToastStore'
 import { validatePinConnection } from '@/lib/pinValidator'
 import { RoutingContext, type BoundingBox } from '@/lib/routingContext'
-import { simulateBoard, type PinSignals, type SignalState } from '@/lib/simulationEngine'
+import {
+  simulateBoard,
+  type PinSignals,
+  type SignalState,
+} from '@/lib/simulationEngine'
 import { useEditorEdgesStore } from '@/stores/useEditorEdgesStore'
 import { useUndoRedo } from '@/components/hooks/useUndoRedo'
 const NODE_TYPES = {
@@ -98,7 +106,7 @@ function Canvas() {
   }, [isPowerOn, isClockRunning, selectedFrequency])
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null)
   const handleDrop = useCallback(
-    (e: React.DragEvent) => {
+    (e: ReactDragEvent<HTMLDivElement>) => {
       e.preventDefault()
       const part = e.dataTransfer.getData('ic-part')
       if (!part) return
@@ -120,7 +128,7 @@ function Canvas() {
     },
     [selectedSlotId, icSlots, assignIC]
   )
-  const handleDragOver = useCallback((e: React.DragEvent) => {
+  const handleDragOver = useCallback((e: ReactDragEvent<HTMLDivElement>) => {
     e.preventDefault()
   }, [])
   const boardNodes: Node[] = useMemo(
@@ -249,7 +257,10 @@ function Canvas() {
   const lastWaveformKeyRef = useRef<string>('')
   const edgesTopologyKey = useMemo(() => {
     return edges
-      .map((e) => `${e.source}:${e.sourceHandle ?? ''}->${e.target}:${e.targetHandle ?? ''}`)
+      .map(
+        (e) =>
+          `${e.source}:${e.sourceHandle ?? ''}->${e.target}:${e.targetHandle ?? ''}`
+      )
       .sort()
       .join(';')
   }, [edges])
@@ -276,9 +287,16 @@ function Canvas() {
     if (isStateChanged) {
       setChipStates(updatedChipStates)
     }
-    useEditorEdgesStore.getState().setEdgeSignals(Object.fromEntries(
-      updatedEdges.map((edge) => [edge.id, edge.data?.signalState as SignalState]),
-    ))
+    useEditorEdgesStore
+      .getState()
+      .setEdgeSignals(
+        Object.fromEntries(
+          updatedEdges.map((edge) => [
+            edge.id,
+            edge.data?.signalState as SignalState,
+          ])
+        )
+      )
     setOutputStates(newOutputStates)
     const activeSignals: string[] = []
     for (const e of edgesRef.current) {
@@ -368,7 +386,11 @@ function Canvas() {
         }
       }
 
-      if (!isInputFocused && (e.key === 'Delete' || e.key === 'Backspace') && selectedEdge) {
+      if (
+        !isInputFocused &&
+        (e.key === 'Delete' || e.key === 'Backspace') &&
+        selectedEdge
+      ) {
         e.preventDefault()
         setEdges(edges.filter((ed) => ed.id !== selectedEdge))
         setSelectedEdge(null)
@@ -384,7 +406,11 @@ function Canvas() {
   }, [selectedEdge, edges, setEdges, clearSelection, setActiveTool])
   const onConnect = useCallback(
     (connection: Connection) => {
-      const result = validatePinConnection(connection, icSlots, edgesRef.current)
+      const result = validatePinConnection(
+        connection,
+        icSlots,
+        edgesRef.current
+      )
       if (!result.valid) {
         useToastStore.getState().showToast(result.message)
         return
@@ -401,7 +427,7 @@ function Canvas() {
     [icSlots, edges, setEdges]
   )
   const onEdgeClick = useCallback(
-    (_: React.MouseEvent, edge: Edge) => {
+    (_: ReactMouseEvent, edge: Edge) => {
       if (activeTool === 'delete') {
         setEdges(edgesRef.current.filter((e) => e.id !== edge.id))
         setSelectedEdge(null)

@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 
 interface EditorLayoutProps {
-  children: React.ReactNode
+  children: ReactNode
   params: Promise<{ projectId: string }>
 }
 
@@ -65,4 +66,3 @@ export async function generateMetadata({
 export default function EditorLayout({ children }: EditorLayoutProps) {
   return <>{children}</>
 }
-

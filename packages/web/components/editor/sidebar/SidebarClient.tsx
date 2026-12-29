@@ -1,4 +1,5 @@
 'use client'
+import type { ReactNode } from 'react'
 import { useState, useMemo } from 'react'
 import {
   Search,
@@ -46,7 +47,7 @@ export default function SidebarClient() {
   function toggleGroup(cat: string) {
     setOpenGroups((prev) => ({ ...prev, [cat]: !prev[cat] }))
   }
-  const tools: { id: EditorTool; icon: React.ReactNode; label: string }[] = [
+  const tools: { id: EditorTool; icon: ReactNode; label: string }[] = [
     { id: 'select', icon: <MousePointer2 size={18} />, label: 'Select (V)' },
     { id: 'wire', icon: <Zap size={18} />, label: 'Wire (W)' },
     { id: 'pan', icon: <Hand size={18} />, label: 'Pan (H)' },
@@ -109,7 +110,7 @@ export default function SidebarClient() {
                     ? 'rgba(239, 68, 68, 0.15)'
                     : 'rgba(79, 110, 247, 0.12)'
                   : 'transparent',
-                  }}
+              }}
             >
               {tool.icon}
             </button>
@@ -137,7 +138,7 @@ export default function SidebarClient() {
             className="text-[15px] font-bold tracking-[0.08em] uppercase"
             style={{
               color: t.textSecondary,
-              }}
+            }}
           >
             IC Library
           </span>
@@ -146,7 +147,7 @@ export default function SidebarClient() {
             className="flex items-center justify-center bg-transparent border-none cursor-pointer rounded p-0.5"
             style={{
               color: t.textSecondary,
-              }}
+            }}
           >
             <ChevronLeft size={15} />
           </button>
@@ -182,7 +183,7 @@ export default function SidebarClient() {
               className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"
               style={{
                 color: t.textSecondary,
-                  }}
+              }}
             />
             <input
               value={search}
@@ -193,7 +194,7 @@ export default function SidebarClient() {
                 background: t.background,
                 border: `1px solid ${t.border}`,
                 color: t.textPrimary,
-                  }}
+              }}
               onFocus={(e) => (e.currentTarget.style.borderColor = '#4F6EF7')}
               onBlur={(e) => (e.currentTarget.style.borderColor = t.border)}
             />
@@ -206,7 +207,7 @@ export default function SidebarClient() {
               className="px-3 py-4 text-[12px] text-center"
               style={{
                 color: t.textSecondary,
-                  }}
+              }}
             >
               No ICs found
             </p>
@@ -218,7 +219,7 @@ export default function SidebarClient() {
                 className="w-full flex items-center gap-1.5 px-2.5 py-1.25 bg-transparent border-none cursor-pointer"
                 style={{
                   color: t.textSecondary,
-                      }}
+                }}
                 onMouseEnter={(e) =>
                   (e.currentTarget.style.background = t.surfaceElevated)
                 }
@@ -277,7 +278,7 @@ export default function SidebarClient() {
                           className="text-[12px] font-bold"
                           style={{
                             color: t.textPrimary,
-                                          }}
+                          }}
                         >
                           {ic.part}
                         </span>
@@ -293,7 +294,7 @@ export default function SidebarClient() {
                         className="text-[11px] block leading-[1.3]"
                         style={{
                           color: t.textSecondary,
-                                      }}
+                        }}
                       >
                         {ic.name}
                       </span>
@@ -346,7 +347,7 @@ export default function SidebarClient() {
                       ? '#ef4444'
                       : '#4F6EF7'
                     : t.textSecondary,
-                      }}
+                }}
               >
                 {tool.icon}
               </button>

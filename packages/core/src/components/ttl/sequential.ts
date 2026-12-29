@@ -239,7 +239,7 @@ function evaluate74LS76Unit({
     } else if (!j && k) {
       currentQ = false // Reset to 0
     } else if (j && !k) {
-      currentQ = true  // Set to 1
+      currentQ = true // Set to 1
     } else if (j && k) {
       currentQ = !currentQ // Toggle
     }
@@ -251,5 +251,3 @@ function evaluate74LS76Unit({
     nextStoredQ: currentQ,
   }
 }
-
-

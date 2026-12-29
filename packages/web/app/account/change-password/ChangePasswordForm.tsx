@@ -1,9 +1,17 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Lock, Eye, EyeOff, Loader2, AlertCircle, ArrowLeft } from 'lucide-react'
+import {
+  Lock,
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+  ArrowLeft,
+} from 'lucide-react'
 import NProgress from 'nprogress'
 import ChangePasswordConfirmModal from '@/components/account/ChangePasswordConfirmModal'
 
@@ -11,9 +19,13 @@ interface ChangePasswordFormProps {
   userEmail?: string | undefined
 }
 
-export default function ChangePasswordForm({ userEmail }: ChangePasswordFormProps) {
+export default function ChangePasswordForm({
+  userEmail,
+}: ChangePasswordFormProps) {
   const supabase = createClient()
-  const [resolvedEmail, setResolvedEmail] = useState<string | undefined>(userEmail)
+  const [resolvedEmail, setResolvedEmail] = useState<string | undefined>(
+    userEmail
+  )
   const [checkingAuth, setCheckingAuth] = useState(!userEmail)
   const [authExpired, setAuthExpired] = useState(false)
 
@@ -41,7 +53,9 @@ export default function ChangePasswordForm({ userEmail }: ChangePasswordFormProp
       try {
         // A. If tokens are directly present in the hash fragment, set the session immediately
         if (typeof window !== 'undefined' && window.location.hash) {
-          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+          const hashParams = new URLSearchParams(
+            window.location.hash.replace(/^#/, '')
+          )
           const accessToken = hashParams.get('access_token')
           const refreshToken = hashParams.get('refresh_token')
 
@@ -129,7 +143,7 @@ export default function ChangePasswordForm({ userEmail }: ChangePasswordFormProp
   const isMatch = newPassword.length > 0 && newPassword === confirmPassword
   const isFormValid = isLengthValid && isMatch
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
 
@@ -191,7 +205,9 @@ export default function ChangePasswordForm({ userEmail }: ChangePasswordFormProp
             Link Expired or Invalid
           </h2>
           <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            This password change link is invalid, has expired, or was already used. Please request a new verification link from your account settings.
+            This password change link is invalid, has expired, or was already
+            used. Please request a new verification link from your account
+            settings.
           </p>
         </div>
         <Link
@@ -278,7 +294,9 @@ export default function ChangePasswordForm({ userEmail }: ChangePasswordFormProp
               </button>
             </div>
             {newPassword.length > 0 && !isLengthValid && (
-              <p className="text-xs text-red-500">Must be at least 8 characters</p>
+              <p className="text-xs text-red-500">
+                Must be at least 8 characters
+              </p>
             )}
           </div>
 
@@ -300,7 +318,9 @@ export default function ChangePasswordForm({ userEmail }: ChangePasswordFormProp
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                aria-label={
+                  showConfirmPassword ? 'Hide password' : 'Show password'
+                }
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
               >
                 {showConfirmPassword ? (

@@ -21,13 +21,20 @@ import { computeStateEncodings } from './stateEncoder'
 import { findPrimeImplicants } from '../kmap/quineMcCluskey'
 import { selectMinimalCover } from '../kmap/petrick'
 import { toSOP } from '../kmap/expressionBuilder'
-import { getTransitionChoices, matchFSMCondition, parseFSMCondition } from './conditions'
+import {
+  getTransitionChoices,
+  matchFSMCondition,
+  parseFSMCondition,
+} from './conditions'
 
 export const MAX_FSM_INPUTS = 8
 export const MAX_FSM_EQUATION_VARIABLES = 7
 export const MAX_FSM_TABLE_ROWS = 4096
 
-export function evaluateCondition(condition: string, inputs: Record<string, 0 | 1>): boolean {
+export function evaluateCondition(
+  condition: string,
+  inputs: Record<string, 0 | 1>
+): boolean {
   const parsed = parseFSMCondition(condition, Object.keys(inputs))
   return parsed !== null && matchFSMCondition(parsed, inputs)
 }
@@ -103,12 +110,20 @@ export function generateStateTable(
 
   for (const state of states) {
     const choices = getTransitionChoices(
-      transitions.filter((transition) => transition.fromState === state.id && statesById.has(transition.toState)),
-      inputNames,
+      transitions.filter(
+        (transition) =>
+          transition.fromState === state.id &&
+          statesById.has(transition.toState)
+      ),
+      inputNames
     )
     for (const combo of combinations) {
-      const matching = choices.find(({ condition }) => matchFSMCondition(condition, combo))?.transition
-      const nextState = matching ? statesById.get(matching.toState) ?? state : state
+      const matching = choices.find(({ condition }) =>
+        matchFSMCondition(condition, combo)
+      )?.transition
+      const nextState = matching
+        ? (statesById.get(matching.toState) ?? state)
+        : state
 
       // Determine outputs
       const outputs: Record<string, 0 | 1> = {}
@@ -118,7 +133,9 @@ export function generateStateTable(
           outputs[outName] = state.mooreOutputs[outName] ?? 0
         } else {
           // Mealy machine: outputs depend on present state AND inputs (associated with transition)
-          outputs[outName] = matching ? matching.mealyOutputs[outName] ?? 0 : 0
+          outputs[outName] = matching
+            ? (matching.mealyOutputs[outName] ?? 0)
+            : 0
         }
       }
 
@@ -214,12 +231,15 @@ export function deriveFSMEquations(
 
     if (minterms.length === 0) {
       equations.push({ variable: bitVarName, sop: '0' })
-    } else if (
-      minterms.length + dontCares.length === totalPossible
-    ) {
+    } else if (minterms.length + dontCares.length === totalPossible) {
       equations.push({ variable: bitVarName, sop: '1' })
     } else {
-      const pis = findPrimeImplicants(minterms, dontCares, totalVars, allVarNames)
+      const pis = findPrimeImplicants(
+        minterms,
+        dontCares,
+        totalVars,
+        allVarNames
+      )
       const { cover } = selectMinimalCover(pis, minterms)
       equations.push({ variable: bitVarName, sop: toSOP(cover) })
     }
@@ -237,12 +257,15 @@ export function deriveFSMEquations(
 
     if (minterms.length === 0) {
       equations.push({ variable: outName, sop: '0' })
-    } else if (
-      minterms.length + dontCares.length === totalPossible
-    ) {
+    } else if (minterms.length + dontCares.length === totalPossible) {
       equations.push({ variable: outName, sop: '1' })
     } else {
-      const pis = findPrimeImplicants(minterms, dontCares, totalVars, allVarNames)
+      const pis = findPrimeImplicants(
+        minterms,
+        dontCares,
+        totalVars,
+        allVarNames
+      )
       const { cover } = selectMinimalCover(pis, minterms)
       equations.push({ variable: outName, sop: toSOP(cover) })
     }
@@ -250,4 +273,3 @@ export function deriveFSMEquations(
 
   return equations
 }
-

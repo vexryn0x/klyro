@@ -28,7 +28,10 @@ function buildPaths(samples: LogicValue[], totalSamples: number) {
   let prev: number | null = null
   const paddedSamples =
     samples.length < totalSamples
-      ? [...Array<LogicValue>(totalSamples - samples.length).fill('Z'), ...samples]
+      ? [
+          ...Array<LogicValue>(totalSamples - samples.length).fill('Z'),
+          ...samples,
+        ]
       : samples
   for (let i = 0; i < paddedSamples.length; i++) {
     const x = i * SAMPLE_WIDTH
@@ -107,7 +110,7 @@ export default function WaveformViewer() {
       style={{ background: bgColor }}
     >
       <div style={{ minWidth: LABEL_WIDTH + totalWidth }}>
-        { }
+        {}
         <div
           className="sticky top-0 z-20 flex items-center border-b"
           style={{
@@ -116,7 +119,7 @@ export default function WaveformViewer() {
             borderColor,
           }}
         >
-          { }
+          {}
           <div
             className="sticky left-0 z-30 shrink-0 px-2.5 text-[10px] font-bold uppercase tracking-wider flex items-center justify-between"
             style={{
@@ -130,7 +133,7 @@ export default function WaveformViewer() {
             <span>Signal</span>
             <span className="text-[9px] opacity-75">Val</span>
           </div>
-          { }
+          {}
           <div
             className="relative h-full flex items-center"
             style={{ width: totalWidth }}
@@ -163,7 +166,7 @@ export default function WaveformViewer() {
             ))}
           </div>
         </div>
-        { }
+        {}
         <div className="flex flex-col py-1">
           {sortedEntries.map(([label, samples]) => {
             const { strokePath, fillPath, paddedSamples } = buildPaths(
@@ -177,7 +180,7 @@ export default function WaveformViewer() {
                 className="flex items-center group hover:bg-sky-500/5 transition-colors"
                 style={{ height: TRACK_HEIGHT }}
               >
-                { }
+                {}
                 <div
                   className="sticky left-0 z-10 shrink-0 flex items-center justify-between px-2 text-[11px] font-mono font-bold"
                   style={{
@@ -190,15 +193,16 @@ export default function WaveformViewer() {
                 >
                   <span className="truncate">{label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-colors ${currentVal === 1
+                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-colors ${
+                      currentVal === 1
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                         : 'bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'
-                      }`}
+                    }`}
                   >
                     {currentVal}
                   </span>
                 </div>
-                { }
+                {}
                 <div
                   className="relative shrink-0"
                   style={{ width: totalWidth, height: TRACK_HEIGHT }}
@@ -208,7 +212,7 @@ export default function WaveformViewer() {
                     height={TRACK_HEIGHT}
                     className="absolute top-0 left-0 pointer-events-none"
                   >
-                    { }
+                    {}
                     <line
                       x1={0}
                       y1={23}
@@ -217,9 +221,9 @@ export default function WaveformViewer() {
                       stroke={isDark ? '#27272a' : '#e4e4e7'}
                       strokeWidth={1}
                     />
-                    { }
+                    {}
                     <path d={fillPath} fill="rgba(34, 197, 94, 0.12)" />
-                    { }
+                    {}
                     <path
                       d={strokePath}
                       fill="none"
@@ -227,10 +231,25 @@ export default function WaveformViewer() {
                       strokeWidth={1.75}
                       strokeLinejoin="round"
                     />
-                    {paddedSamples.map((sample, index) => (sample === 'X' || sample === 'Z') && (
-                      <text key={index} x={index * SAMPLE_WIDTH + 10} y={9} textAnchor="middle"
-                        fontSize={9} fill={sample === 'X' ? 'var(--signal-unknown)' : textColor}>{sample}</text>
-                    ))}
+                    {paddedSamples.map(
+                      (sample, index) =>
+                        (sample === 'X' || sample === 'Z') && (
+                          <text
+                            key={index}
+                            x={index * SAMPLE_WIDTH + 10}
+                            y={9}
+                            textAnchor="middle"
+                            fontSize={9}
+                            fill={
+                              sample === 'X'
+                                ? 'var(--signal-unknown)'
+                                : textColor
+                            }
+                          >
+                            {sample}
+                          </text>
+                        )
+                    )}
                   </svg>
                 </div>
               </div>

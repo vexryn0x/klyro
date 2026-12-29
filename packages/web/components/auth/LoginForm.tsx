@@ -1,5 +1,9 @@
 'use client'
 
+import type {
+  MouseEvent as ReactMouseEvent,
+  SubmitEvent as ReactSubmitEvent,
+} from 'react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -56,7 +60,7 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
   }, [])
 
   // 1. Handle Password Sign-In
-  async function handlePasswordSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handlePasswordSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true)
     NProgress.start()
@@ -82,7 +86,7 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
   }
 
   // 2. Handle Dispatching OTP Code & Magic Link
-  async function handleSendOtp(e?: React.FormEvent) {
+  async function handleSendOtp(e?: ReactMouseEvent<HTMLButtonElement>) {
     if (e) e.preventDefault()
     const trimmed = email.trim()
     if (!trimmed) {
@@ -91,7 +95,9 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
     }
 
     if (otpCooldown.isCoolingDown) {
-      setError(`Please wait ${otpCooldown.secondsLeft}s before requesting another verification code.`)
+      setError(
+        `Please wait ${otpCooldown.secondsLeft}s before requesting another verification code.`
+      )
       return
     }
 
@@ -116,12 +122,14 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
     } else {
       otpCooldown.startCooldown(60)
       setOtpSent(true)
-      setOtpSuccess(`Verification code & sign-in link dispatched to ${trimmed}. Check your inbox!`)
+      setOtpSuccess(
+        `Verification code & sign-in link dispatched to ${trimmed}. Check your inbox!`
+      )
     }
   }
 
   // 3. Handle Verifying OTP Code (supports 6 to 8 digits)
-  async function handleVerifyOtp(e: React.FormEvent) {
+  async function handleVerifyOtp(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const trimmedEmail = email.trim()
     const trimmedCode = otpCode.trim()
@@ -197,10 +205,14 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
         <div className="px-4 py-3.5 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-start gap-2.5">
           <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
           <div className="flex flex-col gap-1 text-xs text-amber-700 dark:text-amber-400">
-            <span className="font-semibold text-sm">Opened in a different browser profile</span>
+            <span className="font-semibold text-sm">
+              Opened in a different browser profile
+            </span>
             <p className="leading-relaxed">
-              This security verification link was opened in a different browser or profile than the one where you initiated the request.
-              Please copy the link from your email and paste it into the browser window/profile where you requested the password change.
+              This security verification link was opened in a different browser
+              or profile than the one where you initiated the request. Please
+              copy the link from your email and paste it into the browser
+              window/profile where you requested the password change.
             </p>
           </div>
         </div>
@@ -216,7 +228,9 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
       {otpSuccess && (
         <div className="px-4 py-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-start gap-2.5">
           <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
-          <p className="text-emerald-600 dark:text-emerald-400 text-sm font-medium">{otpSuccess}</p>
+          <p className="text-emerald-600 dark:text-emerald-400 text-sm font-medium">
+            {otpSuccess}
+          </p>
         </div>
       )}
 
@@ -316,34 +330,42 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
               <button
                 type="button"
                 onClick={handleSendOtp}
-                disabled={otpLoading || !email.trim() || otpCooldown.isCoolingDown}
+                disabled={
+                  otpLoading || !email.trim() || otpCooldown.isCoolingDown
+                }
                 className="px-4 py-2.5 bg-[#4F6EF7] hover:bg-[#3A57E8] disabled:opacity-50 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shrink-0 flex items-center gap-1.5"
               >
                 {otpLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 {otpLoading
                   ? 'Sending...'
                   : otpCooldown.isCoolingDown
-                  ? `Resend in ${otpCooldown.secondsLeft}s`
-                  : otpSent
-                  ? 'Resend Code'
-                  : 'Send Code'}
+                    ? `Resend in ${otpCooldown.secondsLeft}s`
+                    : otpSent
+                      ? 'Resend Code'
+                      : 'Send Code'}
               </button>
             </div>
             <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-              Rate limit: 1 request every 60 seconds to protect account security.
+              Rate limit: 1 request every 60 seconds to protect account
+              security.
             </p>
           </div>
 
           {/* OTP Code entry form */}
           {otpSent && (
-            <form onSubmit={handleVerifyOtp} className="flex flex-col gap-3 pt-2">
+            <form
+              onSubmit={handleVerifyOtp}
+              className="flex flex-col gap-3 pt-2"
+            >
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-neutral-700 dark:text-neutral-300 text-sm flex items-center gap-1.5">
                     <KeyRound className="w-4 h-4 text-[#4F6EF7]" />
                     Verification Code (OTP)
                   </label>
-                  <span className="text-xs text-neutral-400">from your email</span>
+                  <span className="text-xs text-neutral-400">
+                    from your email
+                  </span>
                 </div>
                 <input
                   type="text"
@@ -371,7 +393,8 @@ export default function LoginForm({ verified, urlError }: LoginFormProps) {
               </button>
 
               <p className="text-center text-xs text-neutral-500">
-                You can also click the magic link sent directly to your inbox to sign in instantly.
+                You can also click the magic link sent directly to your inbox to
+                sign in instantly.
               </p>
             </form>
           )}

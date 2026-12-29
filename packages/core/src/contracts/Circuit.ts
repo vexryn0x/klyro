@@ -127,4 +127,3 @@ export interface Project {
   circuits: Circuit[]
   simConfig: SimulationConfig
 }
-

@@ -1,5 +1,4 @@
 export default function Loading() {
-
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center gap-4 bg-(--background)">
       <div className="relative w-12 h-12">

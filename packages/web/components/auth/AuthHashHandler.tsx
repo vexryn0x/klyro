@@ -38,7 +38,10 @@ export default function AuthHashHandler() {
       const lower = cleanMessage.toLowerCase()
 
       let targetType = 'status'
-      if (lower.includes('other email') || lower.includes('confirm link sent to')) {
+      if (
+        lower.includes('other email') ||
+        lower.includes('confirm link sent to')
+      ) {
         targetType = 'email_change_pending'
       } else if (
         lower.includes('email') &&
@@ -63,4 +66,3 @@ export default function AuthHashHandler() {
 
   return null
 }
-

@@ -82,7 +82,8 @@ export class NetlistCompiler {
   compile(circuit: Circuit): Netlist {
     const errors: NetlistError[] = []
     const warnings: NetlistWarning[] = []
-    const pinKey = ({ componentId, pinNumber }: PinRef) => JSON.stringify([componentId, pinNumber])
+    const pinKey = ({ componentId, pinNumber }: PinRef) =>
+      JSON.stringify([componentId, pinNumber])
     const firstWireByPin = new Map<string, string>()
     const wirePins = circuit.wires.map(({ id, sourcePin, targetPins }) => {
       const pins = [sourcePin, ...targetPins]
@@ -92,16 +93,20 @@ export class NetlistCompiler {
       }
       return pins
     })
-    const nodes: NetNode[] = groupConnectedPins(wirePins, pinKey).map((connectedPins) => ({
-      id: firstWireByPin.get(pinKey(connectedPins[0]!))!,
-      connectedPins,
-    }))
+    const nodes: NetNode[] = groupConnectedPins(wirePins, pinKey).map(
+      (connectedPins) => ({
+        id: firstWireByPin.get(pinKey(connectedPins[0]!))!,
+        connectedPins,
+      })
+    )
     const components = circuit.components.map<NetComponent>((component) => ({
       instanceId: component.id,
       definitionId: component.definitionId,
       nets: {},
     }))
-    const componentsById = new Map(components.map((component) => [component.instanceId, component]))
+    const componentsById = new Map(
+      components.map((component) => [component.instanceId, component])
+    )
     for (const net of nodes) {
       for (const pin of net.connectedPins) {
         const component = componentsById.get(pin.componentId)

@@ -29,4 +29,3 @@ export function buildKMapGroups(
     cells: pi.allCells,
   }))
 }
-

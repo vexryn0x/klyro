@@ -41,7 +41,7 @@ export default function HeroActions() {
       <button
         className="text-white flex items-center justify-center px-4 py-3 bg-black border-3 border-[#4F6EF7] text-base sm:text-xl font-bold gap-2 transition-all duration-500 hover:rounded-xl cursor-pointer w-full sm:w-auto"
         onClick={() =>
-          window.open('https://github.com/Kernel0x19/klyro', '_blank')
+          window.open('https://github.com/vexryn0x/klyro', '_blank')
         }
       >
         <Image

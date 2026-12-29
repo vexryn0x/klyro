@@ -156,3 +156,5 @@ public/uploads/
 /supabase/.temp/
 
 /supabase/.branches/
+
+/.idea

@@ -9,16 +9,32 @@
     "test": "turbo run test",
     "test:e2e": "playwright test",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint",
-    "clean": "turbo run clean"
+    "lint": "turbo run lint && eslint e2e playwright.config.ts eslint.config.mjs --max-warnings 0",
+    "clean": "turbo run clean",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@next/eslint-plugin-next": "15.5.31",
     "@playwright/test": "1.62.1",
     "@types/node": "^26.6.6",
-    "turbo": "^2.0.0"
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "prettier": "3.10.3",
+    "turbo": "^2.0.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "eslint@9.39.5>cross-spawn": "7.1.2",
+      "next@15.5.31>postcss": "8.5.35",
+      "semver@7": "7.8.6"
+    }
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=22.0.0",
     "pnpm": ">=9.1.0"
   },
   "packageManager": "pnpm@9.15.9"

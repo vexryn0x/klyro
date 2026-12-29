@@ -75,9 +75,7 @@ class KlyroComponentRegistry {
   getOutputPins(partNumber: string): number[] {
     const def = this.get(partNumber)
     if (!def) return []
-    return def.pins
-      .filter((p) => p.function === 'output')
-      .map((p) => p.number)
+    return def.pins.filter((p) => p.function === 'output').map((p) => p.number)
   }
 
   /**
@@ -87,7 +85,10 @@ class KlyroComponentRegistry {
    * @param pinNumber The physical 1-based pin number
    * @returns PinFunction ('input', 'output', 'clock', 'vcc', 'gnd', 'nc') or undefined
    */
-  getPinFunction(partNumber: string, pinNumber: number): PinFunction | undefined {
+  getPinFunction(
+    partNumber: string,
+    pinNumber: number
+  ): PinFunction | undefined {
     const def = this.get(partNumber)
     if (!def) return undefined
     return def.pins.find((p) => p.number === pinNumber)?.function

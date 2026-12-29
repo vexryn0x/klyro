@@ -1,5 +1,6 @@
 'use client'
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react'
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -34,10 +35,7 @@ export default function SignupForm() {
     confirmPassword.length > 0 && confirmPassword === password
 
   const isFormValid =
-    isFullNameValid &&
-    isEmailValid &&
-    isPasswordValid &&
-    isConfirmPasswordValid
+    isFullNameValid && isEmailValid && isPasswordValid && isConfirmPasswordValid
 
   // Field error messages shown when field has been interacted with
   const fullNameError =
@@ -66,7 +64,7 @@ export default function SignupForm() {
         : 'Passwords do not match'
       : null
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: ReactSubmitEvent<HTMLFormElement>) {
     e.preventDefault()
 
     // Touch all fields to reveal any remaining errors
@@ -256,7 +254,9 @@ export default function SignupForm() {
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+              aria-label={
+                showConfirmPassword ? 'Hide password' : 'Show password'
+              }
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors cursor-pointer"
             >
               {showConfirmPassword ? (

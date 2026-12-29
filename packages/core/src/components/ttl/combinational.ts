@@ -132,8 +132,8 @@ export function evaluate74LS85(ctx: ICEvaluatorContext): void {
 
   if (aVal > bVal) {
     ctx.setPinSignal(7, 'HIGH') // A > B
-    ctx.setPinSignal(6, 'LOW')  // A = B
-    ctx.setPinSignal(5, 'LOW')  // A < B
+    ctx.setPinSignal(6, 'LOW') // A = B
+    ctx.setPinSignal(5, 'LOW') // A < B
   } else if (aVal < bVal) {
     ctx.setPinSignal(7, 'LOW')
     ctx.setPinSignal(6, 'LOW')
@@ -315,5 +315,3 @@ export function evaluate74LS153(ctx: ICEvaluatorContext): void {
     ctx.setPinSignal(9, 'LOW')
   }
 }
-
-

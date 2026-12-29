@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
   EventScheduler,
-  createSignal,
   HIGH,
   LOW,
   componentRegistry,
@@ -147,20 +146,19 @@ describe('NetlistCompiler', () => {
     const compiled = compiler.compile({ ...circuit, wires: splitWires })
     expect(compiled.nodes).toHaveLength(1)
     expect(compiled.errors[0]?.type).toBe('short-circuit')
-
   })
 })
 
 describe('EventBus', () => {
   it('publishes and receives typed events', () => {
     const handler = vi.fn()
-    const unsubscribe = eventBus.subscribe('simulation:started', handler)
+    const unsubscribe = eventBus.subscribe('sim:started', handler)
 
-    eventBus.publish('simulation:started', undefined)
+    eventBus.publish('sim:started', undefined)
     expect(handler).toHaveBeenCalledTimes(1)
 
     unsubscribe()
-    eventBus.publish('simulation:started', undefined)
+    eventBus.publish('sim:started', undefined)
     expect(handler).toHaveBeenCalledTimes(1)
   })
 })

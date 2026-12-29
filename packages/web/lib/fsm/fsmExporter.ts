@@ -1,17 +1,33 @@
 import type { StateTableRow } from './types'
 
 function markdownCell(value: string) {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .replace(/[\\|`*_[\]~]/g, '\\$&').replace(/\r\n|[\r\n]/g, '<br>')
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replace(/[\\|`*_[\]~]/g, '\\$&')
+    .replace(/\r\n|[\r\n]/g, '<br>')
 }
 
 const latexSpecial: Record<string, string> = {
-  '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', '$': '\\$', '&': '\\&',
-  '#': '\\#', '_': '\\_', '%': '\\%', '~': '\\textasciitilde{}', '^': '\\textasciicircum{}',
+  '\\': '\\textbackslash{}',
+  '{': '\\{',
+  '}': '\\}',
+  $: '\\$',
+  '&': '\\&',
+  '#': '\\#',
+  _: '\\_',
+  '%': '\\%',
+  '~': '\\textasciitilde{}',
+  '^': '\\textasciicircum{}',
 }
 
 function latexCell(value: string) {
-  return value.replace(/[\\{}$&#_%~^]/g, (character) => latexSpecial[character] ?? character)
+  return value
+    .replace(
+      /[\\{}$&#_%~^]/g,
+      (character) => latexSpecial[character] ?? character
+    )
     .replace(/\r\n|[\r\n]/g, ' ')
 }
 

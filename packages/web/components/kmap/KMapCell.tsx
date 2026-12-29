@@ -2,7 +2,13 @@
 import type { CellValue } from '@/lib/kmap/types'
 import { useKMapStore } from '@/stores/useKMapStore'
 
-export default function KMapCell({ minterm, value }: { minterm: number; value: CellValue }) {
+export default function KMapCell({
+  minterm,
+  value,
+}: {
+  minterm: number
+  value: CellValue
+}) {
   const { hoveredMinterm, setHoveredMinterm, toggleCell } = useKMapStore()
 
   return (
@@ -19,7 +25,9 @@ export default function KMapCell({ minterm, value }: { minterm: number; value: C
         onFocus={() => setHoveredMinterm(minterm)}
         onBlur={() => setHoveredMinterm(null)}
       >
-        <span aria-hidden="true" className="kmap-minterm">{minterm}</span>
+        <span aria-hidden="true" className="kmap-minterm">
+          {minterm}
+        </span>
         {value}
       </button>
     </td>

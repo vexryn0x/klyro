@@ -72,21 +72,21 @@ export default function NavbarClient({
         animate={
           scrolled
             ? {
-              marginTop: '16px',
-              marginLeft: '0px',
-              marginRight: '0px',
-              borderRadius: '16px',
-              border: '3px solid rgba(255,255,255,0.1)',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-            }
+                marginTop: '16px',
+                marginLeft: '0px',
+                marginRight: '0px',
+                borderRadius: '16px',
+                border: '3px solid rgba(255,255,255,0.1)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+              }
             : {
-              marginTop: '0px',
-              marginLeft: '0px',
-              marginRight: '0px',
-              borderRadius: '0px',
-              border: '0px solid rgba(255,255,255,0)',
-              boxShadow: '0 0px 0px rgba(0,0,0,0)',
-            }
+                marginTop: '0px',
+                marginLeft: '0px',
+                marginRight: '0px',
+                borderRadius: '0px',
+                border: '0px solid rgba(255,255,255,0)',
+                boxShadow: '0 0px 0px rgba(0,0,0,0)',
+              }
         }
         transition={{
           duration: animDuration,
@@ -114,7 +114,7 @@ export default function NavbarClient({
           <button
             className="text-white flex items-center justify-center px-4 py-3 bg-[#343a40] text-base font-bold gap-2 transition-all duration-500 hover:bg-[#1a1d27] hover:rounded-lg cursor-pointer"
             onClick={() =>
-              window.open('https://github.com/Kernel0x19/klyro', '_blank')
+              window.open('https://github.com/vexryn0x/klyro', '_blank')
             }
           >
             <Image

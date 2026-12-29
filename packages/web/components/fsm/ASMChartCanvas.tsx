@@ -27,7 +27,11 @@ const asmEdgeTypes = { asm: ASMChartEdge }
 function ASMChartEdge(props: EdgeProps<ASMFlowEdge>) {
   const { sourceX, sourceY, targetX, targetY } = props
   const lane = props.data?.laneX
-  let [path, labelX, labelY] = getSmoothStepPath({ ...props, borderRadius: 8, offset: 16 })
+  let [path, labelX, labelY] = getSmoothStepPath({
+    ...props,
+    borderRadius: 8,
+    offset: 16,
+  })
   if (lane !== undefined) {
     let lead = `M ${sourceX} ${sourceY}`
     let leadY = sourceY
@@ -45,15 +49,22 @@ function ASMChartEdge(props: EdgeProps<ASMFlowEdge>) {
     labelX = (sourceX + lane) / 2
     labelY = leadY
   }
-  return <BaseEdge
-    id={props.id} path={path} labelX={labelX} labelY={labelY}
-    {...(props.markerEnd ? { markerEnd: props.markerEnd } : {})}
-    {...(props.style ? { style: props.style } : {})}
-    {...(props.label ? { label: props.label } : {})}
-    {...(props.labelStyle ? { labelStyle: props.labelStyle } : {})}
-    {...(props.labelBgStyle ? { labelBgStyle: props.labelBgStyle } : {})}
-    {...(props.labelBgPadding ? { labelBgPadding: props.labelBgPadding } : {})}
-  />
+  return (
+    <BaseEdge
+      id={props.id}
+      path={path}
+      labelX={labelX}
+      labelY={labelY}
+      {...(props.markerEnd ? { markerEnd: props.markerEnd } : {})}
+      {...(props.style ? { style: props.style } : {})}
+      {...(props.label ? { label: props.label } : {})}
+      {...(props.labelStyle ? { labelStyle: props.labelStyle } : {})}
+      {...(props.labelBgStyle ? { labelBgStyle: props.labelBgStyle } : {})}
+      {...(props.labelBgPadding
+        ? { labelBgPadding: props.labelBgPadding }
+        : {})}
+    />
+  )
 }
 
 function ASMViewport({ nodes, lanes }: { nodes: Node[]; lanes: number[] }) {
@@ -64,12 +75,25 @@ function ASMViewport({ nodes, lanes }: { nodes: Node[]; lanes: number[] }) {
   useEffect(() => {
     if (!width || !height || !nodes.length) return
     const left = Math.min(...lanes, ...nodes.map((node) => node.position.x))
-    const right = Math.max(...lanes, ...nodes.map((node) => node.position.x + (node.width ?? 0)))
+    const right = Math.max(
+      ...lanes,
+      ...nodes.map((node) => node.position.x + (node.width ?? 0))
+    )
     const top = Math.min(...nodes.map((node) => node.position.y))
-    const bottom = Math.max(...nodes.map((node) => node.position.y + (node.height ?? 0)))
-    const zoom = Math.max(0.78, Math.min(1.35, (width - 42) / (right - left), (height - 64) / (bottom - top)))
+    const bottom = Math.max(
+      ...nodes.map((node) => node.position.y + (node.height ?? 0))
+    )
+    const zoom = Math.max(
+      0.78,
+      Math.min(
+        1.35,
+        (width - 42) / (right - left),
+        (height - 64) / (bottom - top)
+      )
+    )
     void setViewport({
-      zoom, x: (width - (right + left) * zoom) / 2,
+      zoom,
+      x: (width - (right + left) * zoom) / 2,
       y: Math.max(43 - top * zoom, (height - (bottom + top) * zoom) / 2),
     })
   }, [height, lanes, nodes, setViewport, width])
@@ -138,8 +162,19 @@ export default function ASMChartCanvas() {
       type: 'asm',
       ...(e.laneX === undefined ? {} : { data: { laneX: e.laneX } }),
       ...(e.label ? { label: e.label } : {}),
-      labelStyle: { fill: 'var(--fsm-chart-label)', fontSize: 11, fontWeight: 700, fontFamily: 'monospace' },
-      labelBgStyle: { fill: 'var(--fsm-chart-label-bg)', stroke: 'var(--accent)', strokeWidth: 1, rx: 4, ry: 4 },
+      labelStyle: {
+        fill: 'var(--fsm-chart-label)',
+        fontSize: 11,
+        fontWeight: 700,
+        fontFamily: 'monospace',
+      },
+      labelBgStyle: {
+        fill: 'var(--fsm-chart-label-bg)',
+        stroke: 'var(--accent)',
+        strokeWidth: 1,
+        rx: 4,
+        ry: 4,
+      },
       labelBgPadding: [6, 3] as [number, number],
       style: { stroke: '#4F6EF7', strokeWidth: 2 },
       markerEnd: {
@@ -151,7 +186,13 @@ export default function ASMChartCanvas() {
     }))
   }, [rawEdges])
 
-  const lanes = useMemo(() => rawEdges.flatMap((edge) => edge.laneX === undefined ? [] : [edge.laneX]), [rawEdges])
+  const lanes = useMemo(
+    () =>
+      rawEdges.flatMap((edge) =>
+        edge.laneX === undefined ? [] : [edge.laneX]
+      ),
+    [rawEdges]
+  )
 
   return (
     <div id="fsm-asm-canvas" className="relative w-full h-full bg-bg">
@@ -175,7 +216,10 @@ export default function ASMChartCanvas() {
       >
         <ASMViewport nodes={nodes} lanes={lanes} />
         <Background color="var(--grid-line)" gap={20} size={1} />
-        <Controls showInteractive={false} className="!bg-surface !border-border-theme !rounded !shadow-md" />
+        <Controls
+          showInteractive={false}
+          className="!bg-surface !border-border-theme !rounded !shadow-md"
+        />
       </ReactFlow>
     </div>
   )
