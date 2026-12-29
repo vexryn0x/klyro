@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import NProgress from 'nprogress'
-import { createClient } from '@/lib/supabase/client'
+import { createClient, getPublicSupabaseConfig } from '@/lib/supabase/client'
 import {
   createClient as createSupabaseJsClient,
   type User,
@@ -174,16 +174,13 @@ export default function SecurityCard({ user }: SecurityCardProps) {
     const siteUrl = typeof window !== 'undefined' ? window.location.origin : ''
 
     // Use an implicit client so the link works cross-browser/cross-profile without PKCE cookie dependency
-    const nonPkceClient = createSupabaseJsClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        auth: {
-          flowType: 'implicit',
-          persistSession: false,
-        },
-      }
-    )
+    const { url, anonKey } = getPublicSupabaseConfig()
+    const nonPkceClient = createSupabaseJsClient(url, anonKey, {
+      auth: {
+        flowType: 'implicit',
+        persistSession: false,
+      },
+    })
 
     const { error: resetError } =
       await nonPkceClient.auth.resetPasswordForEmail(email, {
