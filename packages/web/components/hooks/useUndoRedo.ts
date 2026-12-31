@@ -5,7 +5,7 @@ import { useEditorEdgesStore } from '@/stores/useEditorEdgesStore'
 
 /**
  * Mounts global Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) keyboard listeners for
- * undo/redo on the wire (edges) history via zundo's temporal store.
+ * undo/redo on the Board's wire history.
  */
 export function useUndoRedo() {
   useEffect(() => {
@@ -23,10 +23,10 @@ export function useUndoRedo() {
       const key = e.key.toLowerCase()
       if (key === 'z' && !e.shiftKey) {
         e.preventDefault()
-        useEditorEdgesStore.temporal.getState().undo()
+        useEditorEdgesStore.getState().restoreWireHistory('undo')
       } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
         e.preventDefault()
-        useEditorEdgesStore.temporal.getState().redo()
+        useEditorEdgesStore.getState().restoreWireHistory('redo')
       }
     }
     window.addEventListener('keydown', handler)

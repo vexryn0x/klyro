@@ -97,7 +97,7 @@ export default function BoardLabs({
                 )
                 useBoardStore.getState().resetBoard()
                 useBoardStore.getState().loadBoardState(board)
-                useEditorEdgesStore.getState().setEdges(edges)
+                useEditorEdgesStore.getState().replaceEdges(edges)
               }}
             >
               Reset lab

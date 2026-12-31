@@ -91,7 +91,7 @@ function loadWorkspace(sections: ReturnType<typeof getProjectSections>) {
   if (sections.board) {
     const { edges, ...board } = deserializeBoardState(sections.board)
     useBoardStore.getState().loadBoardState(board)
-    useEditorEdgesStore.getState().setEdges(edges)
+    useEditorEdgesStore.getState().replaceEdges(edges)
   }
   if (sections.kmap) useKMapStore.getState().loadSnapshot(sections.kmap)
   if (sections.fsm) useFSMStore.getState().loadSnapshot(sections.fsm)
@@ -241,10 +241,6 @@ export default function ProjectSync({
           draft
         )
       )
-      const edgeHistory = useEditorEdgesStore.temporal.getState()
-      edgeHistory.clear()
-      useEditorEdgesStore.getState().setHoveredEdgeId(null)
-      useEditorEdgesStore.getState().setEdgeSignals({})
 
       const changes = (current: ProjectSections): ProjectChanges => ({
         ...(inFlight?.board ||
