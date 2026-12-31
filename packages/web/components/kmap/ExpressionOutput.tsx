@@ -205,7 +205,7 @@ export default function ExpressionOutput({ userId }: ExpressionOutputProps) {
       }
     }
 
-    useEditorEdgesStore.getState().setEdges(result.edges)
+    useEditorEdgesStore.getState().replaceEdges(result.edges)
   }
 
   /**

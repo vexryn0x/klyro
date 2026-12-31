@@ -128,7 +128,7 @@ export default function ICBaseNode({ data }: NodeProps<ICBaseNodeType>) {
       <div
         className={`relative bg-[#1a1a1a] rounded-md flex items-center justify-center shadow-xl cursor-pointer transition-all group ${
           data.isDeleteMode && data.icDefinition
-            ? 'border-[3px] border-red-500/80 hover:border-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.5)]'
+            ? 'pointer-events-auto border-[3px] border-red-500/80 hover:border-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.5)]'
             : data.isSelected
               ? 'border-[3px] border-[#4F6EF7]'
               : 'border-[3px] border-[#0a0a0a] hover:border-zinc-600'
@@ -172,7 +172,7 @@ export default function ICBaseNode({ data }: NodeProps<ICBaseNodeType>) {
           )}
         </div>
         {data.isDeleteMode && data.icDefinition && (
-          <div className="absolute inset-0 bg-red-950/70 rounded-md flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+          <div className="pointer-events-none absolute inset-0 bg-red-950/70 rounded-md flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
             <Trash2 size={20} className="text-red-400 animate-pulse" />
             <span className="text-[9px] text-red-300 font-bold uppercase tracking-wider font-mono">
               Remove

@@ -11,14 +11,17 @@ import {
   Controls,
   useEdgesState,
   ReactFlowProvider,
-  Panel,
   type Node,
   type Edge,
+  type InternalNode,
   type Connection,
   type IsValidConnection,
   ConnectionMode,
+  Position,
   useNodes,
+  useStore,
 } from '@xyflow/react'
+import { shallow } from 'zustand/shallow'
 import '@xyflow/react/dist/style.css'
 import OutputSectionNode from './canvas/OutputSectionNode'
 import ICBaseNode from './canvas/ICBaseNode'
@@ -28,6 +31,7 @@ import { IC_LIBRARY } from '@/lib/icLibrary'
 import SignalEdge from './canvas/SignalEdge'
 import { useToastStore } from '@/stores/useToastStore'
 import { validatePinConnection } from '@/lib/pinValidator'
+import { routeBoardEdges, type Point } from '@/lib/manhattanRouter'
 import { RoutingContext, type BoundingBox } from '@/lib/routingContext'
 import {
   simulateBoard,
@@ -54,6 +58,39 @@ const isValidConnection: IsValidConnection = (connection) => {
   return true
 }
 const CANVAS_X_ALIGN = 50
+
+function measuredAnchor(
+  node: InternalNode | undefined,
+  handleId: string | null | undefined,
+  end: 'source' | 'target'
+): Point | undefined {
+  const bounds = node?.internals.handleBounds
+  if (!node || !bounds) return
+
+  // The Board uses Loose mode, so a target may also be a source handle.
+  const handles =
+    end === 'source'
+      ? bounds.source
+      : [...(bounds.target ?? []), ...(bounds.source ?? [])]
+  const handle = handleId
+    ? handles?.find(({ id }) => id === handleId)
+    : handles?.[0]
+  if (!handle) return
+
+  const x = node.internals.positionAbsolute.x + handle.x
+  const y = node.internals.positionAbsolute.y + handle.y
+  switch (handle.position) {
+    case Position.Left:
+      return { x, y: y + handle.height / 2 }
+    case Position.Right:
+      return { x: x + handle.width, y: y + handle.height / 2 }
+    case Position.Top:
+      return { x: x + handle.width / 2, y }
+    case Position.Bottom:
+      return { x: x + handle.width / 2, y: y + handle.height }
+  }
+}
+
 function Canvas() {
   const liveNodes = useNodes()
   const activeTool = useBoardStore((s) => s.activeTool)
@@ -84,6 +121,43 @@ function Canvas() {
   const recordWaveformSnapshot = useBoardStore((s) => s.recordWaveformSnapshot)
   const edges = useEditorEdgesStore((s) => s.edges)
   const setEdges = useEditorEdgesStore((s) => s.setEdges)
+  const anchorCoordinates = useStore(
+    ({ nodeLookup }) =>
+      edges.flatMap(({ source, sourceHandle, target, targetHandle }) => {
+        const start = measuredAnchor(
+          nodeLookup.get(source),
+          sourceHandle,
+          'source'
+        )
+        const end = measuredAnchor(
+          nodeLookup.get(target),
+          targetHandle,
+          'target'
+        )
+        // Measurements can pick up fractional noise from the viewport zoom.
+        return [start?.x, start?.y, end?.x, end?.y].map((coordinate) =>
+          coordinate === undefined
+            ? undefined
+            : Math.round(coordinate * 64) / 64
+        )
+      }),
+    shallow
+  )
+  const routedEdges = useMemo(() => {
+    const routes = routeBoardEdges(
+      edges.map((edge, index) => ({
+        ...edge,
+        sourceX: anchorCoordinates[index * 4],
+        sourceY: anchorCoordinates[index * 4 + 1],
+        targetX: anchorCoordinates[index * 4 + 2],
+        targetY: anchorCoordinates[index * 4 + 3],
+      }))
+    )
+    return edges.map((edge) => ({
+      ...edge,
+      data: { ...edge.data, route: routes.get(edge.id) },
+    }))
+  }, [edges, anchorCoordinates])
   const [, , onEdgesChange] = useEdgesState<Edge>([])
   const edgesRef = useRef(edges)
   const simulationTick = useRef(0)
@@ -187,12 +261,6 @@ function Canvas() {
               if (slot.icDefinition) {
                 const part = slot.icDefinition.partNumber
                 removeIC(slot.slotId)
-                const chipNodeId = `ic-chip-${index + 1}`
-                setEdges(
-                  edgesRef.current.filter(
-                    (e) => e.source !== chipNodeId && e.target !== chipNodeId
-                  )
-                )
                 useToastStore
                   .getState()
                   .showToast(`Removed ${part} from Slot ${index + 1}`)
@@ -247,7 +315,6 @@ function Canvas() {
       selectSlot,
       assignIC,
       removeIC,
-      setEdges,
       outputStates,
       displayValues,
     ]
@@ -457,7 +524,7 @@ function Canvas() {
     <RoutingContext.Provider value={obstacles}>
       <div
         style={{ width: '100%', height: '100%' }}
-        className={`relative canvas-container ${toolCursorClass} tool-${activeTool}`}
+        className={`relative grid grid-rows-[minmax(0,1fr)_auto] canvas-container ${toolCursorClass} tool-${activeTool}`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
       >
@@ -495,7 +562,7 @@ function Canvas() {
           panOnScroll={false}
           elementsSelectable={activeTool === 'select'}
           selectionOnDrag={false}
-          edges={edges}
+          edges={routedEdges}
           nodeTypes={nodeTypes}
           onEdgesChange={onEdgesChange}
           onPaneClick={() => {
@@ -510,8 +577,7 @@ function Canvas() {
           snapGrid={[20, 20]}
           fitView={true}
           fitViewOptions={{
-            padding: 0.05,
-            minZoom: 0.85,
+            padding: 0.12,
             maxZoom: 0.85,
             duration: 0,
           }}
@@ -547,19 +613,17 @@ function Canvas() {
               marginRight: '1rem',
             }}
           />
-          <Panel position="bottom-center">
-            <span className="canvas-hint">
-              {activeTool === 'select' &&
-                'Select Tool (V) · Click IC to select · Drag & drop IC to slot'}
-              {activeTool === 'wire' &&
-                'Wire Tool (W) · Drag between pin handles to connect wires'}
-              {activeTool === 'pan' &&
-                'Pan Tool (H) · Click and drag to move canvas · Scroll to zoom'}
-              {activeTool === 'delete' &&
-                'Delete Tool (D) · Click any wire or IC to delete'}
-            </span>
-          </Panel>
         </ReactFlow>
+        <p className="canvas-hint">
+          {activeTool === 'select' &&
+            'Select Tool (V) · Click IC to select · Drag & drop IC to slot'}
+          {activeTool === 'wire' &&
+            'Wire Tool (W) · Drag between pin handles to connect wires'}
+          {activeTool === 'pan' &&
+            'Pan Tool (H) · Click and drag to move canvas · Scroll to zoom'}
+          {activeTool === 'delete' &&
+            'Delete Tool (D) · Click any wire or IC to delete'}
+        </p>
       </div>
     </RoutingContext.Provider>
   )

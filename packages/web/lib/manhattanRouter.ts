@@ -18,12 +18,12 @@ export interface MinimalEdge {
   id: string
   source: string
   target: string
-  sourceHandle?: string | null
-  targetHandle?: string | null
-  sourceX?: number
-  sourceY?: number
-  targetX?: number
-  targetY?: number
+  sourceHandle?: string | null | undefined
+  targetHandle?: string | null | undefined
+  sourceX?: number | undefined
+  sourceY?: number | undefined
+  targetX?: number | undefined
+  targetY?: number | undefined
 }
 
 export const BOARD = {
@@ -31,8 +31,8 @@ export const BOARD = {
   WORKSPACE_Y: 150,
   WORKSPACE_HEIGHT: 420,
   WORKSPACE_BOTTOM: 570,
-  OUTPUT_BOTTOM_Y: 142,
-  INPUT_TOP_Y: 578,
+  OUTPUT_BOTTOM_Y: 130,
+  INPUT_TOP_Y: 590,
   CHIP_SLOTS: [
     { left: 160, right: 310, top: 250, bottom: 470, center: 235 },
     { left: 410, right: 560, top: 250, bottom: 470, center: 485 },
@@ -83,9 +83,9 @@ export function resolveHandlePosition(
 
   // 1. Output Panel (Top): Pins 15 down to 0, then VCC
   if (nodeId === 'main-output-panel') {
-    const startX = 85
+    const startX = 86
     const pitch = 40
-    const handleY = 142
+    const handleY = BOARD.OUTPUT_BOTTOM_Y
     if (!handleId) return { x: startX, y: handleY }
     if (handleId === 'pin-VCC') {
       return { x: startX + 16 * pitch, y: handleY }
@@ -100,12 +100,12 @@ export function resolveHandlePosition(
 
   // 2. Input & Clock Panel (Bottom): Pins 15 down to 0, GND, Clocks
   if (nodeId === 'main-input-clock-panel') {
-    const startX = 85
+    const startX = 86
     const pitch = 40
-    const handleY = 578
+    const handleY = BOARD.INPUT_TOP_Y
     if (!handleId) return { x: startX, y: handleY }
     if (handleId === 'input-gnd') {
-      return { x: startX + 15 * pitch + 49, y: handleY }
+      return { x: startX + 16 * pitch + 16, y: handleY }
     }
     if (handleId.startsWith('input-')) {
       const pinNum = parseInt(handleId.replace('input-', ''), 10)
@@ -115,13 +115,14 @@ export function resolveHandlePosition(
       }
     }
     if (handleId.startsWith('clock-')) {
+      const firstClockX = 1018
       const clockMap: Record<string, number> = {
-        'clock-10': 990,
-        'clock-5': 1040,
-        'clock-1': 1090,
-        'clock-0.5': 1140,
+        'clock-10': firstClockX,
+        'clock-5': firstClockX + pitch,
+        'clock-1': firstClockX + 2 * pitch,
+        'clock-0.5': firstClockX + 3 * pitch,
       }
-      return { x: clockMap[handleId] ?? 990, y: handleY }
+      return { x: clockMap[handleId] ?? firstClockX, y: handleY }
     }
     return { x: startX, y: handleY }
   }
@@ -266,16 +267,23 @@ export function getNearestChannelIndex(x: number): number {
   return bestIdx
 }
 
+const CORRIDOR_BOUNDS = {
+  TOP: BOARD_BOUNDS.TOP_CORRIDOR,
+  BOTTOM: BOARD_BOUNDS.BOTTOM_CORRIDOR,
+}
+
+type Corridor = keyof typeof CORRIDOR_BOUNDS
+
 interface PlannedEdge {
   id: string
   source: Point
   target: Point
   sourceInfo: EndpointInfo
   targetInfo: EndpointInfo
-  topology:
-    'INTRA_CHANNEL' | 'TOP_CORRIDOR' | 'BOTTOM_CORRIDOR' | 'PANEL_TO_PANEL'
+  topology: 'INTRA_CHANNEL' | Corridor | 'PANEL_TO_PANEL'
   channelS: number
   channelT: number
+  panelNetId: string | undefined
 }
 
 function planEdgeTopology(
@@ -301,7 +309,7 @@ function planEdgeTopology(
   const isTargetPanel =
     targetInfo.type === 'TOP_PANEL' || targetInfo.type === 'BOTTOM_PANEL'
 
-  if (isSourcePanel && isTargetPanel) {
+  if (isSourcePanel && isTargetPanel && sourceInfo.type !== targetInfo.type) {
     topology = 'PANEL_TO_PANEL'
     const midX = (sourcePt.x + targetPt.x) / 2
     channelS = getNearestChannelIndex(midX)
@@ -310,24 +318,19 @@ function planEdgeTopology(
     sourceInfo.type === 'TOP_PANEL' ||
     targetInfo.type === 'TOP_PANEL'
   ) {
-    topology = 'TOP_CORRIDOR'
-    if (channelS < 0) channelS = channelT
-    if (channelT < 0) channelT = channelS
+    topology = 'TOP'
   } else if (
     sourceInfo.type === 'BOTTOM_PANEL' ||
     targetInfo.type === 'BOTTOM_PANEL'
   ) {
-    topology = 'BOTTOM_CORRIDOR'
-    if (channelS < 0) channelS = channelT
-    if (channelT < 0) channelT = channelS
+    topology = 'BOTTOM'
   } else {
     // Both are IC pins
     if (channelS === channelT) {
       topology = 'INTRA_CHANNEL'
     } else {
       const avgY = (sourcePt.y + targetPt.y) / 2
-      topology =
-        avgY < BOARD.CORRIDOR_SPLIT_Y ? 'TOP_CORRIDOR' : 'BOTTOM_CORRIDOR'
+      topology = avgY < BOARD.CORRIDOR_SPLIT_Y ? 'TOP' : 'BOTTOM'
     }
   }
   return {
@@ -337,8 +340,12 @@ function planEdgeTopology(
     sourceInfo,
     targetInfo,
     topology,
-    channelS: Math.max(0, Math.min(5, channelS)),
-    channelT: Math.max(0, Math.min(5, channelT)),
+    channelS,
+    channelT,
+    panelNetId:
+      isSourcePanel && edge.sourceHandle
+        ? JSON.stringify([edge.source, edge.sourceHandle])
+        : undefined,
   }
 }
 
@@ -349,10 +356,15 @@ function simplifyPath(points: Point[]): Point[] {
     const prev = result[result.length - 1]!
     const curr = points[i]!
     const next = points[i + 1]!
+    if (curr.x === prev.x && curr.y === prev.y) continue
     const sameX =
-      Math.abs(prev.x - curr.x) < 0.1 && Math.abs(curr.x - next.x) < 0.1
+      prev.x === curr.x &&
+      curr.x === next.x &&
+      (curr.y - prev.y) * (next.y - curr.y) >= 0
     const sameY =
-      Math.abs(prev.y - curr.y) < 0.1 && Math.abs(curr.y - next.y) < 0.1
+      prev.y === curr.y &&
+      curr.y === next.y &&
+      (curr.x - prev.x) * (next.x - curr.x) >= 0
     if (!sameX && !sameY) {
       result.push(curr)
     }
@@ -384,6 +396,241 @@ export interface ManhattanRouteResult {
   otherVerticalSegments: Array<{ x: number; minY: number; maxY: number }>
 }
 
+interface TrackRun {
+  edgeId: string
+  start: number
+  end: number
+}
+
+function assignTracks(
+  runs: TrackRun[],
+  bounds: { min: number; max: number; center: number },
+  preferredPitch: number
+): Map<string, number> {
+  const clearance = 2 * BOARD.CORNER_RADIUS
+  const sortedRuns = [...runs].sort(
+    (a, b) => a.start - b.start || a.edgeId.localeCompare(b.edgeId)
+  )
+  const laneEnds: number[] = []
+  const laneByEdge = new Map<string, number>()
+
+  for (const run of sortedRuns) {
+    let lane = laneEnds.findIndex((end) => end + clearance <= run.start)
+    if (lane === -1) lane = laneEnds.length
+    laneEnds[lane] = run.end
+    laneByEdge.set(run.edgeId, lane)
+  }
+
+  const count = laneEnds.length
+  if (count === 0) return new Map()
+
+  const pitch = Math.min(
+    preferredPitch,
+    (bounds.max - bounds.min) / (count + 1)
+  )
+  const halfSpan = ((count - 1) * pitch) / 2
+  const center = Math.max(
+    bounds.min + halfSpan,
+    Math.min(bounds.center, bounds.max - halfSpan)
+  )
+
+  return new Map(
+    Array.from(laneByEdge, ([edgeId, lane]) => [
+      edgeId,
+      center + lane * pitch - halfSpan,
+    ])
+  )
+}
+
+function addRun(runs: TrackRun[], edgeId: string, a: number, b: number) {
+  if (a !== b) {
+    runs.push({ edgeId, start: Math.min(a, b), end: Math.max(a, b) })
+  }
+}
+
+function assignChannelTracks(plans: PlannedEdge[]) {
+  const runs = BOARD_BOUNDS.CHANNEL_RANGES.map((): TrackRun[] => [])
+  for (const plan of plans) {
+    const { id, source, target, topology, channelS, channelT } = plan
+    if (topology === 'INTRA_CHANNEL') {
+      addRun(runs[channelS]!, id, source.y, target.y)
+    } else if (topology === 'PANEL_TO_PANEL') {
+      addRun(
+        runs[channelS]!,
+        id,
+        CORRIDOR_BOUNDS.TOP.min,
+        CORRIDOR_BOUNDS.BOTTOM.max
+      )
+    } else {
+      // Reserve the leg up to the far edge of the corridor until its Y is known.
+      const farY =
+        topology === 'TOP'
+          ? CORRIDOR_BOUNDS.TOP.min
+          : CORRIDOR_BOUNDS.BOTTOM.max
+      if (channelS >= 0) addRun(runs[channelS]!, id, source.y, farY)
+      if (channelT >= 0) addRun(runs[channelT]!, id, target.y, farY)
+    }
+  }
+
+  return BOARD_BOUNDS.CHANNEL_RANGES.map((bounds, index) =>
+    assignTracks(runs[index]!, bounds, BOARD.CHANNEL_PITCH)
+  )
+}
+
+function corridorTrackId(plan: PlannedEdge, corridor: Corridor): string {
+  const departure = plan.sourceInfo.type === 'TOP_PANEL' ? 'TOP' : 'BOTTOM'
+  if (plan.panelNetId && departure === corridor) {
+    return `panel:${plan.panelNetId}`
+  }
+  return `edge:${plan.id}`
+}
+
+export function routeBoardEdges(
+  edges: MinimalEdge[]
+): Map<string, ManhattanRouteResult> {
+  const plans = edges.map((edge) =>
+    planEdgeTopology(
+      edge,
+      edge.sourceX !== undefined && edge.sourceY !== undefined
+        ? { x: edge.sourceX, y: edge.sourceY }
+        : resolveHandlePosition(edge.source, edge.sourceHandle),
+      edge.targetX !== undefined && edge.targetY !== undefined
+        ? { x: edge.targetX, y: edge.targetY }
+        : resolveHandlePosition(edge.target, edge.targetHandle)
+    )
+  )
+  const channelTracks = assignChannelTracks(plans)
+  const corridorRuns: Record<Corridor, Map<string, TrackRun>> = {
+    TOP: new Map(),
+    BOTTOM: new Map(),
+  }
+  const addCorridorRun = (
+    plan: PlannedEdge,
+    corridor: Corridor,
+    a: number,
+    b: number
+  ) => {
+    if (a === b) return
+    const id = corridorTrackId(plan, corridor)
+    // Fan-outs from the same terminal share a trunk in their departure
+    // corridor; all of these runs have the same terminal X in common.
+    const existing = corridorRuns[corridor].get(id)
+    corridorRuns[corridor].set(id, {
+      edgeId: id,
+      start: Math.min(a, b, existing?.start ?? Infinity),
+      end: Math.max(a, b, existing?.end ?? -Infinity),
+    })
+  }
+  const getChannelX = (channel: number, id: string, pinX: number) =>
+    channelTracks[channel]?.get(id) ?? BOARD.CHANNEL_CENTERS[channel] ?? pinX
+
+  const turns = plans.map((plan) => {
+    const { id, topology, channelS, channelT, source, target, sourceInfo } =
+      plan
+    const sourceX = getChannelX(channelS, id, source.x)
+    const targetX = getChannelX(channelT, id, target.x)
+    const sourceIsTop = sourceInfo.type === 'TOP_PANEL'
+
+    if (topology === 'PANEL_TO_PANEL') {
+      addCorridorRun(plan, 'TOP', sourceX, sourceIsTop ? source.x : target.x)
+      addCorridorRun(plan, 'BOTTOM', sourceX, sourceIsTop ? target.x : source.x)
+    } else if (topology !== 'INTRA_CHANNEL') {
+      addCorridorRun(plan, topology, sourceX, targetX)
+    }
+    return { ...plan, sourceX, targetX }
+  })
+  const corridorTracks = {
+    TOP: assignTracks(
+      [...corridorRuns.TOP.values()],
+      CORRIDOR_BOUNDS.TOP,
+      BOARD.CORRIDOR_PITCH
+    ),
+    BOTTOM: assignTracks(
+      [...corridorRuns.BOTTOM.values()],
+      CORRIDOR_BOUNDS.BOTTOM,
+      BOARD.CORRIDOR_PITCH
+    ),
+  }
+  const getCorridorY = (corridor: Corridor, plan: PlannedEdge) =>
+    corridorTracks[corridor].get(corridorTrackId(plan, corridor)) ??
+    CORRIDOR_BOUNDS[corridor].center
+
+  const routes = turns.map((plan) => {
+    const { id, topology, source, target, sourceInfo, sourceX, targetX } = plan
+    let points: Point[]
+    if (topology === 'INTRA_CHANNEL') {
+      points =
+        source.y === target.y
+          ? [source, target]
+          : [
+              source,
+              { x: sourceX, y: source.y },
+              { x: sourceX, y: target.y },
+              target,
+            ]
+    } else if (topology === 'PANEL_TO_PANEL') {
+      const sourceIsTop = sourceInfo.type === 'TOP_PANEL'
+      const departureY = getCorridorY(sourceIsTop ? 'TOP' : 'BOTTOM', plan)
+      const arrivalY = getCorridorY(sourceIsTop ? 'BOTTOM' : 'TOP', plan)
+      points = [
+        source,
+        { x: source.x, y: departureY },
+        { x: sourceX, y: departureY },
+        { x: sourceX, y: arrivalY },
+        { x: target.x, y: arrivalY },
+        target,
+      ]
+    } else {
+      const y = getCorridorY(topology, plan)
+      points = [
+        source,
+        { x: sourceX, y: source.y },
+        { x: sourceX, y },
+        { x: targetX, y },
+        { x: targetX, y: target.y },
+        target,
+      ]
+    }
+    return { id, waypoints: simplifyPath(points) }
+  })
+
+  // Use the same geometry for bridges and for the visible wires.
+  const verticalSegments = routes
+    .flatMap(({ id, waypoints }) => {
+      const segments = []
+      for (let i = 1; i < waypoints.length; i++) {
+        const a = waypoints[i - 1]!
+        const b = waypoints[i]!
+        if (a.x === b.x && a.y !== b.y) {
+          segments.push({
+            id,
+            x: a.x,
+            minY: Math.min(a.y, b.y),
+            maxY: Math.max(a.y, b.y),
+          })
+        }
+      }
+      return segments
+    })
+    .sort((a, b) => a.x - b.x || a.minY - b.minY || a.maxY - b.maxY)
+
+  return new Map(
+    routes.map(({ id, waypoints }) => {
+      const otherVerticalSegments = verticalSegments
+        .filter((segment) => segment.id !== id)
+        .map(({ x, minY, maxY }) => ({ x, minY, maxY }))
+      return [
+        id,
+        {
+          waypoints,
+          path: waypointsToPathWithBridges(waypoints, otherVerticalSegments),
+          otherVerticalSegments,
+        },
+      ]
+    })
+  )
+}
+
 export function computeManhattanDetails(
   source: Point,
   target: Point,
@@ -391,237 +638,20 @@ export function computeManhattanDetails(
   currentEdgeId?: string,
   edgeIndex = 0
 ): ManhattanRouteResult {
-  const currEdge = allEdges.find((e) => e.id === currentEdgeId) ?? {
-    id: currentEdgeId ?? `edge-${edgeIndex}`,
-    source: '',
-    target: '',
+  const current = allEdges.find((edge) => edge.id === currentEdgeId)
+  const edge: MinimalEdge = {
+    ...(current ?? {
+      id: currentEdgeId ?? `edge-${edgeIndex}`,
+      source: '',
+      target: '',
+    }),
+    sourceX: source.x,
+    sourceY: source.y,
+    targetX: target.x,
+    targetY: target.y,
   }
-
-  // Pre-resolve real coordinates for EVERY edge to prevent coordinate collapse
-  const plannedEdges: PlannedEdge[] = allEdges.map((e) => {
-    const sPt =
-      e.id === currEdge.id && source.x > 0
-        ? source
-        : e.sourceX !== undefined && e.sourceX > 0
-          ? { x: e.sourceX, y: e.sourceY! }
-          : resolveHandlePosition(e.source, e.sourceHandle)
-
-    const tPt =
-      e.id === currEdge.id && target.x > 0
-        ? target
-        : e.targetX !== undefined && e.targetX > 0
-          ? { x: e.targetX, y: e.targetY! }
-          : resolveHandlePosition(e.target, e.targetHandle)
-
-    return planEdgeTopology(e, sPt, tPt)
-  })
-
-  let currentPlan = plannedEdges.find((p) => p.id === currEdge.id)
-  if (!currentPlan) {
-    currentPlan = planEdgeTopology(currEdge, source, target)
-    plannedEdges.push(currentPlan)
-  }
-
-  // Bounded channel track X calculation
-  const getChannelTrackX = (channelIdx: number, edgeId: string): number => {
-    const ch = BOARD_BOUNDS.CHANNEL_RANGES[channelIdx] ?? {
-      min: 85,
-      max: 135,
-      center: 105,
-    }
-    const edgesInChannel = plannedEdges.filter(
-      (p) => p.channelS === channelIdx || p.channelT === channelIdx
-    )
-    if (edgesInChannel.length <= 1) return ch.center
-
-    edgesInChannel.sort((a, b) => {
-      const aMinY = Math.min(a.source.y, a.target.y)
-      const bMinY = Math.min(b.source.y, b.target.y)
-      if (Math.abs(aMinY - bMinY) > 5) return aMinY - bMinY
-      return a.id.localeCompare(b.id)
-    })
-
-    const idx = edgesInChannel.findIndex((p) => p.id === edgeId)
-    const count = edgesInChannel.length
-    const availableSpan = ch.max - ch.min
-    const pitch = Math.min(10, availableSpan / Math.max(1, count + 1))
-    const offset = (idx - (count - 1) / 2) * pitch
-    const rawX = ch.center + offset
-    return Math.max(ch.min, Math.min(ch.max, rawX))
-  }
-
-  // Bounded corridor track Y calculation
-  const getCorridorTrackY = (
-    corridor: 'TOP' | 'BOTTOM',
-    edgeId: string
-  ): number => {
-    const cor =
-      corridor === 'TOP'
-        ? BOARD_BOUNDS.TOP_CORRIDOR
-        : BOARD_BOUNDS.BOTTOM_CORRIDOR
-    const edgesInCorridor = plannedEdges.filter((p) =>
-      corridor === 'TOP'
-        ? p.topology === 'TOP_CORRIDOR'
-        : p.topology === 'BOTTOM_CORRIDOR'
-    )
-    if (edgesInCorridor.length <= 1) return cor.center
-
-    edgesInCorridor.sort((a, b) => {
-      const aSpan = Math.abs(a.source.x - a.target.x)
-      const bSpan = Math.abs(b.source.x - b.target.x)
-      if (Math.abs(aSpan - bSpan) > 10) {
-        return corridor === 'TOP' ? bSpan - aSpan : aSpan - bSpan
-      }
-      return a.id.localeCompare(b.id)
-    })
-
-    const idx = edgesInCorridor.findIndex((p) => p.id === edgeId)
-    const count = edgesInCorridor.length
-    const availableSpan = cor.max - cor.min
-    const pitch = Math.min(10, availableSpan / Math.max(1, count + 1))
-    const offset = (idx - (count - 1) / 2) * pitch
-    const rawY = cor.center + offset
-    return Math.max(cor.min, Math.min(cor.max, rawY))
-  }
-
-  const { sourceInfo, targetInfo, topology, channelS, channelT } = currentPlan
-  const trackXS = getChannelTrackX(channelS, currentPlan.id)
-  const trackXT = getChannelTrackX(channelT, currentPlan.id)
-
-  let rawWaypoints: Point[]
-
-  if (topology === 'INTRA_CHANNEL') {
-    rawWaypoints = [
-      source,
-      { x: trackXS, y: source.y },
-      { x: trackXS, y: target.y },
-      target,
-    ]
-  } else if (sourceInfo.type === 'TOP_PANEL' && targetInfo.type === 'IC_PIN') {
-    const corridorY = getCorridorTrackY('TOP', currentPlan.id)
-    rawWaypoints = [
-      source,
-      { x: source.x, y: corridorY },
-      { x: trackXT, y: corridorY },
-      { x: trackXT, y: target.y },
-      target,
-    ]
-  } else if (sourceInfo.type === 'IC_PIN' && targetInfo.type === 'TOP_PANEL') {
-    const corridorY = getCorridorTrackY('TOP', currentPlan.id)
-    rawWaypoints = [
-      source,
-      { x: trackXS, y: source.y },
-      { x: trackXS, y: corridorY },
-      { x: target.x, y: corridorY },
-      target,
-    ]
-  } else if (
-    sourceInfo.type === 'BOTTOM_PANEL' &&
-    targetInfo.type === 'IC_PIN'
-  ) {
-    const corridorY = getCorridorTrackY('BOTTOM', currentPlan.id)
-    rawWaypoints = [
-      source,
-      { x: source.x, y: corridorY },
-      { x: trackXT, y: corridorY },
-      { x: trackXT, y: target.y },
-      target,
-    ]
-  } else if (
-    sourceInfo.type === 'IC_PIN' &&
-    targetInfo.type === 'BOTTOM_PANEL'
-  ) {
-    const corridorY = getCorridorTrackY('BOTTOM', currentPlan.id)
-    rawWaypoints = [
-      source,
-      { x: trackXS, y: source.y },
-      { x: trackXS, y: corridorY },
-      { x: target.x, y: corridorY },
-      target,
-    ]
-  } else if (topology === 'PANEL_TO_PANEL') {
-    const topPt = sourceInfo.type === 'TOP_PANEL' ? source : target
-    const botPt = sourceInfo.type === 'BOTTOM_PANEL' ? source : target
-    const throughX = trackXS
-    const topY = getCorridorTrackY('TOP', currentPlan.id)
-    const botY = getCorridorTrackY('BOTTOM', currentPlan.id)
-    const forward = [
-      topPt,
-      { x: topPt.x, y: topY },
-      { x: throughX, y: topY },
-      { x: throughX, y: botY },
-      { x: botPt.x, y: botY },
-      botPt,
-    ]
-    rawWaypoints = sourceInfo.type === 'TOP_PANEL' ? forward : forward.reverse()
-  } else {
-    const corridor = topology === 'TOP_CORRIDOR' ? 'TOP' : 'BOTTOM'
-    const corridorY = getCorridorTrackY(corridor, currentPlan.id)
-    rawWaypoints = [
-      source,
-      { x: trackXS, y: source.y },
-      { x: trackXS, y: corridorY },
-      { x: trackXT, y: corridorY },
-      { x: trackXT, y: target.y },
-      target,
-    ]
-  }
-
-  const waypoints = simplifyPath(rawWaypoints)
-
-  // Collect vertical segments from all other edges for schematic crossover bridge hops
-  const otherVerticalSegments: Array<{
-    x: number
-    minY: number
-    maxY: number
-  }> = []
-  for (const plan of plannedEdges) {
-    if (plan.id === currEdge.id) continue
-    const trXS = getChannelTrackX(plan.channelS, plan.id)
-    const trXT = getChannelTrackX(plan.channelT, plan.id)
-    // Vertical track segments
-    const topY = getCorridorTrackY('TOP', plan.id)
-    const botY = getCorridorTrackY('BOTTOM', plan.id)
-
-    if (plan.topology === 'INTRA_CHANNEL') {
-      otherVerticalSegments.push({
-        x: trXS,
-        minY: Math.min(plan.source.y, plan.target.y),
-        maxY: Math.max(plan.source.y, plan.target.y),
-      })
-    } else {
-      otherVerticalSegments.push({
-        x: trXS,
-        minY: Math.min(
-          plan.source.y,
-          plan.topology === 'TOP_CORRIDOR' ? topY : botY
-        ),
-        maxY: Math.max(
-          plan.source.y,
-          plan.topology === 'TOP_CORRIDOR' ? topY : botY
-        ),
-      })
-      otherVerticalSegments.push({
-        x: trXT,
-        minY: Math.min(
-          plan.target.y,
-          plan.topology === 'TOP_CORRIDOR' ? topY : botY
-        ),
-        maxY: Math.max(
-          plan.target.y,
-          plan.topology === 'TOP_CORRIDOR' ? topY : botY
-        ),
-      })
-    }
-  }
-
-  const path = waypointsToPathWithBridges(
-    waypoints,
-    otherVerticalSegments,
-    BOARD.CORNER_RADIUS
-  )
-
-  return { waypoints, path, otherVerticalSegments }
+  const edges = allEdges.filter((other) => other.id !== edge.id)
+  return routeBoardEdges([...edges, edge]).get(edge.id)!
 }
 
 /**
@@ -643,8 +673,7 @@ export function waypointsToPathWithBridges(
     const curr = points[i]!
     const next = points[i + 1]
 
-    const isHorizontal =
-      Math.abs(curr.y - prev.y) < 1 && Math.abs(curr.x - prev.x) > 1
+    const isHorizontal = curr.y === prev.y && curr.x !== prev.x
 
     if (isHorizontal) {
       const y = curr.y
@@ -654,29 +683,27 @@ export function waypointsToPathWithBridges(
       const minX = Math.min(x1, x2)
       const maxX = Math.max(x1, x2)
 
-      // Find crossings with other vertical segments (keeping at least 8px clearance from bends)
-      const crossings: number[] = []
-      for (const seg of otherVerticalSegments) {
-        if (seg.x > minX + 8 && seg.x < maxX - 8) {
-          if (y > seg.minY + 2 && y < seg.maxY - 2) {
-            // Prevent duplicate or overlapping hops
-            if (!crossings.some((cx) => Math.abs(cx - seg.x) < 12)) {
-              crossings.push(seg.x)
-            }
-          }
-        }
-      }
+      // Shared vertical tracks need one hop. Separate crossings need
+      // separate hops, narrowed when the tracks are close together.
+      const crossings = [
+        ...new Set(
+          otherVerticalSegments
+            .filter(
+              ({ x, minY, maxY }) =>
+                x > minX + 8 && x < maxX - 8 && y > minY + 2 && y < maxY - 2
+            )
+            .map(({ x }) => x)
+        ),
+      ].sort((a, b) => dir * (a - b))
 
-      // Sort crossings along the direction of travel
-      if (dir > 0) {
-        crossings.sort((a, b) => a - b)
-      } else {
-        crossings.sort((a, b) => b - a)
-      }
-
-      const bridgeRadius = 4
-
-      for (const cx of crossings) {
+      for (const [index, cx] of crossings.entries()) {
+        const previous = crossings[index - 1]
+        const nextCrossing = crossings[index + 1]
+        const bridgeRadius = Math.min(
+          4,
+          previous === undefined ? 4 : 0.45 * Math.abs(cx - previous),
+          nextCrossing === undefined ? 4 : 0.45 * Math.abs(nextCrossing - cx)
+        )
         const approachX = cx - dir * bridgeRadius
         const exitX = cx + dir * bridgeRadius
         d += ` L ${approachX} ${y}`
