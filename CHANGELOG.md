@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.6.0] - 2027-01-01
+
 ### Added
 
 - Export the Board, K-Map, FSM, and PLD together as a versioned `.klyro.json` file, including unsaved edits. Import a file as a new project without signing in.
