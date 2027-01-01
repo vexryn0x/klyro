@@ -75,13 +75,22 @@ For Boolean logic issues, include the expression or truth table.
 
 1. Open or identify an issue.
 2. Discuss substantial changes before implementation.
-3. Create a branch from `main`.
+3. Create a branch from `dev`.
 4. Implement the change.
 5. Add or update relevant tests.
 6. Run the required checks.
-7. Open a pull request referencing the issue.
+7. Open a pull request against `dev` referencing the issue.
 
 Keep each pull request focused on a single concern.
+
+## Releases
+
+Record notable changes under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
+For a release, bump the versions in `package.json`, `packages/core/package.json`,
+and `packages/web/package.json` together. Use a patch bump for fixes and a minor
+bump for new features. Move the unreleased notes under the new version and
+release date in the `dev` → `main` release PR. After it merges and production
+deploys successfully, tag the release commit on `main` as `v<version>`.
 
 ## Branch naming
 

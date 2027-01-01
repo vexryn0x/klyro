@@ -45,12 +45,12 @@ export default async function EditorPage({ params, searchParams }: Props) {
       key={`${user?.id ?? 'guest'}:${projectId}`}
       projectId={projectId}
       userId={user?.id}
+      initialName={projectName}
     >
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-bg text-text-primary">
         <Topbar
           avatarUrl={avatarUrl}
           name={name}
-          projectName={projectName}
           projectId={projectId}
           userId={user?.id}
           activeModule={activeModule}
