@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import {
   expect,
   request,
@@ -122,6 +123,102 @@ test('guest PLD evaluates presets and reloads independently of the K-Map', async
   await expect(page.getByText('7 / 8 enabled')).toBeVisible()
   await page.getByRole('button', { name: 'K-Map Visualiser' }).click()
   await expect(page.getByText('AB', { exact: true }).first()).toBeVisible()
+})
+
+test('guest project files transfer all four modules to a fresh browser context', async ({
+  page,
+  browser,
+}) => {
+  const original = await openDFlipFlopLab(page)
+  await expect(page.locator('.react-flow__edge')).toHaveCount(7)
+  await page.getByRole('button', { name: /^Rename project / }).click()
+  const title = page.getByRole('textbox', { name: 'Project name' })
+  await title.fill('Portable lab')
+  await title.press('Enter')
+
+  await page
+    .getByRole('button', { name: 'K-Map Visualiser', exact: true })
+    .click()
+  await setSop(page, 'AB')
+  await page.getByRole('button', { name: 'FSM', exact: true }).click()
+  await page
+    .getByLabel('Preset', { exact: true })
+    .selectOption({ label: "Sequence Detector '101' (Mealy)" })
+  await page.getByRole('button', { name: 'PLD', exact: true }).click()
+  await page.getByRole('button', { name: 'Full adder' }).click()
+  await expect(page.getByText('7 / 8 enabled')).toBeVisible()
+
+  async function exportProject(editor: Page, output: string) {
+    await editor.getByRole('button', { name: 'Project files' }).click()
+    const pending = editor.waitForEvent('download')
+    await editor.getByRole('button', { name: 'Export project file' }).click()
+    const download = await pending
+    expect(download.suggestedFilename()).toBe('portable-lab.klyro.json')
+    const filename = test.info().outputPath(output)
+    await download.saveAs(filename)
+    return filename
+  }
+
+  const file = await exportProject(page, 'portable-lab.klyro.json')
+  const content = JSON.parse(await readFile(file, 'utf8'))
+  expect(content).toMatchObject({
+    format: 'klyro-project',
+    version: 1,
+    name: 'Portable lab',
+    activeModule: 'pld',
+  })
+  expect(content.sections.board.edges).toHaveLength(7)
+  expect(content.sections.fsm.states.length).toBeGreaterThan(0)
+  expect(content.sections.kmap.cellValues).toContain(1)
+
+  const imported = await browser.newPage({ baseURL: origin })
+  try {
+    const blank = randomUUID()
+    await imported.goto(path(blank, 'board'))
+    await imported.getByRole('button', { name: 'Project files' }).click()
+    const pending = imported.waitForEvent('filechooser')
+    await imported
+      .getByRole('button', { name: 'Import as new project' })
+      .click()
+    await (
+      await pending
+    ).setFiles({
+      name: 'invalid.klyro.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"format":"klyro-project","version":999}'),
+    })
+    await expect(
+      imported.getByText('This Klyro project file version is not supported.')
+    ).toBeVisible()
+    await expect(imported).toHaveURL(path(blank, 'board'))
+
+    await imported.getByRole('button', { name: 'Project files' }).click()
+    const retry = imported.waitForEvent('filechooser')
+    await imported
+      .getByRole('button', { name: 'Import as new project' })
+      .click()
+    await (await retry).setFiles(file)
+    await imported.waitForURL('**?module=pld')
+    const importedId = new URL(imported.url()).pathname.split('/').at(-1)
+    expect(importedId).not.toBe(blank)
+    expect(importedId).not.toBe(original)
+    await expect(
+      imported.getByRole('button', { name: 'Rename project Portable lab' })
+    ).toBeVisible()
+    await expect(imported.getByText('7 / 8 enabled')).toBeVisible()
+    await imported.reload()
+    await expect(
+      imported.getByRole('button', { name: 'Rename project Portable lab' })
+    ).toBeVisible()
+    const roundTrip = await exportProject(imported, 're-exported.klyro.json')
+    expect(JSON.parse(await readFile(roundTrip, 'utf8'))).toEqual(content)
+
+    await imported.getByRole('button', { name: 'Board', exact: true }).click()
+    await expect(imported.locator('.react-flow__edge')).toHaveCount(7)
+    await expect(imported.getByTitle('Pin 0: 0', { exact: true })).toBeVisible()
+  } finally {
+    await imported.close()
+  }
 })
 
 test('PLD schematic shows fixed PAL routes and shared PLA routes without changing drafts', async ({

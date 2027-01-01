@@ -73,6 +73,23 @@ export function projectDraftKey(
   return `klyro-draft-v1:${userId ?? 'guest'}:${projectId}${sessionId ? `:${sessionId}` : ''}`
 }
 
+export function readGuestProjectName(projectId: string) {
+  try {
+    return localStorage.getItem(`klyro-guest-project-name:${projectId}`)
+  } catch {
+    return null
+  }
+}
+
+export function writeGuestProjectName(projectId: string, name: string) {
+  try {
+    localStorage.setItem(`klyro-guest-project-name:${projectId}`, name)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function readProjectDraft(
   projectId: string,
   userId?: string,

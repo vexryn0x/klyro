@@ -1,7 +1,10 @@
 import { createClient } from './supabase/client'
 import type { SavedBoardState, SavedProjectState } from './boardStateSerializer'
+import type { EditorModule } from './editorModules'
 import {
   createProjectId,
+  getProjectSections,
+  writeGuestProjectName,
   writeProjectDraft,
   type ProjectChanges,
   type NullableSections,
@@ -67,28 +70,45 @@ export async function saveProjectChanges(
   return { error: 'This project no longer exists or could not be opened.' }
 }
 
-export async function createProjectWithBoardState(
+export function createProjectWithBoardState(
   userId: string | undefined,
   projectName: string,
   boardState: SavedBoardState
 ): Promise<{ projectId: string; error: string | null }> {
+  return createProjectWithState(userId, projectName, boardState, 'board')
+}
+
+export async function createProjectWithState(
+  userId: string | undefined,
+  projectName: string,
+  state: SavedProjectState,
+  module: EditorModule
+): Promise<{ projectId: string; error: string | null }> {
   const projectId = createProjectId()
   if (!userId) {
+    const { board, kmap, fsm, pld } = getProjectSections(state)
     const stored = writeProjectDraft(projectId, undefined, {
-      board: { base: null, value: boardState },
+      ...(board && { board: { base: null, value: board } }),
+      ...(kmap && { kmap: { base: null, value: kmap } }),
+      ...(fsm && { fsm: { base: null, value: fsm } }),
+      ...(pld && { pld: { base: null, value: pld } }),
     })
+    if (stored && writeGuestProjectName(projectId, projectName)) {
+      return { projectId, error: null }
+    }
+    writeProjectDraft(projectId, undefined, {})
     return {
       projectId,
-      error: stored ? null : 'The browser could not store the new project.',
+      error: 'The browser could not store the new project.',
     }
   }
 
   const { error } = await createClient().from('circuits').insert({
     user_id: userId,
     name: projectName,
-    module: 'board',
+    module,
     project_id: projectId,
-    board_state: boardState,
+    board_state: state,
     last_edited: new Date().toISOString(),
   })
   return { projectId, error: error?.message ?? null }

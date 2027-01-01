@@ -3,20 +3,16 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useToastStore } from '@/stores/useToastStore'
+import { useProjectSave } from '@/components/editor/ProjectSync'
 
 interface Props {
-  initialTitle?: string | undefined
   projectId?: string | undefined
   userId?: string | undefined
 }
 
-export default function ProjectTitle({
-  initialTitle = 'Untitled Project',
-  projectId,
-  userId,
-}: Props) {
-  const [title, setTitle] = useState(initialTitle)
-  const [draft, setDraft] = useState(initialTitle)
+export default function ProjectTitle({ projectId, userId }: Props) {
+  const { projectName: title, setProjectName } = useProjectSave()
+  const [draft, setDraft] = useState(title)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const cancelled = useRef(false)
@@ -26,7 +22,7 @@ export default function ProjectTitle({
     const trimmed = draft.trim()
     if (cancelled.current || !trimmed || trimmed === title) return
     if (!projectId || !userId) {
-      setTitle(trimmed)
+      setProjectName(trimmed)
       return
     }
 
@@ -40,7 +36,7 @@ export default function ProjectTitle({
         .select('project_id')
         .maybeSingle()
       if (error || !data) throw new Error('Could not rename the project.')
-      setTitle(trimmed)
+      setProjectName(trimmed)
     } catch {
       useToastStore
         .getState()

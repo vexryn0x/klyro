@@ -1,5 +1,11 @@
 'use client'
-import { useState, useRef, useCallback, useEffect } from 'react'
+import {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  type ChangeEvent,
+} from 'react'
 import {
   Play,
   Pause,
@@ -20,16 +26,20 @@ import {
 import { useTheme } from '@/components/hooks/useTheme'
 import Link from 'next/link'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { signOut } from '@/lib/supabase/auth'
 import { useBoardStore } from '@/stores/useBoardStore'
 import { useProjectSave } from '@/components/editor/ProjectSync'
 import { exportReactFlowToPng } from '@/lib/fsm/fsmExport'
 import type { EditorModule } from '@/lib/editorModules'
+import { createProjectWithState } from '@/lib/circuitService'
+import { useToastStore } from '@/stores/useToastStore'
 
 interface EditorActionsProps {
   avatarUrl: string | null
   name: string
   projectId: string
+  userId?: string | undefined
   activeModule: EditorModule
 }
 
@@ -51,19 +61,24 @@ export default function EditorActions({
   avatarUrl,
   name,
   projectId,
+  userId,
   activeModule,
 }: EditorActionsProps) {
   const [exportOpen, setExportOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const router = useRouter()
   const { theme, toggleTheme } = useTheme()
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const settingsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const profileTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { resetBoard, togglePower, showGrid, toggleShowGrid, isPowerOn } =
     useBoardStore()
-  const { isDirty, status, save } = useProjectSave()
+  const { isDirty, status, save, projectName, captureWorkspace } =
+    useProjectSave()
   const isBoard = activeModule === 'board'
   const handleSave = useCallback(() => save(), [save])
 
@@ -103,6 +118,71 @@ export default function EditorActions({
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [handleSave, isBoard, togglePower])
+
+  async function exportProject() {
+    setExportOpen(false)
+    const sections = captureWorkspace()
+    try {
+      const { encodeProjectFile } = await import('@/lib/projectFile')
+      const blob = encodeProjectFile({
+        name: projectName,
+        activeModule,
+        sections,
+      })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const name = projectName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 80)
+      link.href = url
+      link.download = `${name || 'project'}.klyro.json`
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 0)
+    } catch (error) {
+      useToastStore
+        .getState()
+        .showToast(
+          error instanceof Error
+            ? error.message
+            : 'Could not export the project.'
+        )
+    }
+  }
+
+  async function importProject(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+
+    setImporting(true)
+    try {
+      const { readProjectFile } = await import('@/lib/projectFile')
+      const { name, activeModule, sections } = await readProjectFile(file)
+      const { board, kmap, fsm, pld } = sections
+      const result = await createProjectWithState(
+        userId,
+        name,
+        { ...board, kmap, fsm, pld },
+        activeModule
+      )
+      if (result.error) throw new Error(result.error)
+      router.push(`/editor/${result.projectId}?module=${activeModule}`)
+    } catch (error) {
+      useToastStore
+        .getState()
+        .showToast(
+          error instanceof Error
+            ? error.message
+            : 'Could not import the project.'
+        )
+    } finally {
+      setImporting(false)
+    }
+  }
 
   // ── Export as PNG ───────────────────────────────────────────────────────
   async function handleExportPng() {
@@ -172,38 +252,68 @@ export default function EditorActions({
         </button>
       )}
 
-      {isBoard && (
-        <div
-          className="relative"
-          onMouseEnter={openDropdown}
-          onMouseLeave={closeDropdown}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget))
-              closeDropdown()
-          }}
+      <div
+        className="relative"
+        onMouseEnter={openDropdown}
+        onMouseLeave={closeDropdown}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            closeDropdown()
+        }}
+      >
+        <button
+          type="button"
+          aria-expanded={exportOpen}
+          aria-label="Project files"
+          title="Project files"
+          className="block cursor-pointer hover:text-label"
+          onClick={openDropdown}
         >
-          <button
-            type="button"
-            aria-expanded={exportOpen}
-            aria-label="Export options"
-            className="block cursor-pointer hover:text-label"
-            onClick={openDropdown}
-          >
-            <FolderDown size={20} />
-          </button>
-          {exportOpen && (
-            <div className="absolute right-0 top-full z-50 pt-2">
+          <FolderDown size={20} />
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json,application/json"
+          aria-label="Choose Klyro project file"
+          hidden
+          disabled={importing}
+          onChange={importProject}
+        />
+        {exportOpen && (
+          <div className="absolute right-0 top-full z-50 pt-2">
+            <div className="w-52 rounded-lg border border-border-theme bg-surface p-1 text-sm font-medium shadow-lg">
               <button
                 type="button"
-                onClick={handleExportPng}
-                className="w-36 rounded-lg border border-border-theme bg-surface px-4 py-2.5 text-left text-sm font-medium shadow-lg hover:text-label"
+                onClick={exportProject}
+                className="block w-full cursor-pointer rounded px-3 py-2 text-left hover:text-label"
               >
-                Export as PNG
+                Export project file
               </button>
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => {
+                  setExportOpen(false)
+                  fileInput.current?.click()
+                }}
+                className="block w-full cursor-pointer rounded px-3 py-2 text-left hover:text-label disabled:opacity-60"
+              >
+                {importing ? 'Importing…' : 'Import as new project'}
+              </button>
+              {isBoard && (
+                <button
+                  type="button"
+                  onClick={handleExportPng}
+                  className="block w-full cursor-pointer rounded px-3 py-2 text-left hover:text-label"
+                >
+                  Export as PNG
+                </button>
+              )}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
 
       {/* Save with dirty indicator */}
       <div className="relative">

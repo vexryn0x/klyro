@@ -9,7 +9,6 @@ import type { EditorModule } from '@/lib/editorModules'
 interface TopbarProps {
   avatarUrl: string | null
   name: string
-  projectName?: string | undefined
   projectId?: string | undefined
   userId?: string | undefined
   activeModule: EditorModule
@@ -17,12 +16,10 @@ interface TopbarProps {
 export default function Topbar({
   avatarUrl,
   name,
-  projectName,
   projectId,
   userId,
   activeModule,
 }: TopbarProps) {
-  const title = projectName ?? 'Untitled Project'
   const pid = projectId ?? ''
   const uid = userId ?? ''
   return (
@@ -47,7 +44,7 @@ export default function Topbar({
           </div>
         </Link>
         <div className="w-0.5 h-full bg-neutral-600" />
-        <ProjectTitle initialTitle={title} projectId={pid} userId={uid} />
+        <ProjectTitle projectId={pid} userId={uid} />
       </div>
       <Suspense fallback={null}>
         <ModuleSelection initialModule={activeModule} />
@@ -56,6 +53,7 @@ export default function Topbar({
         avatarUrl={avatarUrl}
         name={name}
         projectId={pid}
+        userId={userId}
         activeModule={activeModule}
       />
     </nav>
