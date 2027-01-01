@@ -26,7 +26,9 @@ import {
   createProjectId,
   findProjectDrafts,
   projectFingerprint,
+  readGuestProjectName,
   readProjectDraft,
+  writeGuestProjectName,
   writeProjectDraft,
   PROJECT_SECTIONS,
   type ProjectChanges,
@@ -45,6 +47,9 @@ const ProjectSaveContext = createContext<{
   isDirty: boolean
   status: SaveStatus
   save: (replace?: boolean) => void
+  projectName: string
+  setProjectName: (name: string) => void
+  captureWorkspace: () => ProjectSections
 } | null>(null)
 
 export function useProjectSave() {
@@ -142,12 +147,20 @@ function watchWorkspace(onChange: () => void) {
 export default function ProjectSync({
   projectId,
   userId,
+  initialName,
   children,
 }: {
   projectId: string
   userId?: string | undefined
+  initialName: string
   children: ReactNode
 }) {
+  const [projectName, setProjectName] = useState(
+    () =>
+      (!userId && typeof window !== 'undefined'
+        ? readGuestProjectName(projectId)
+        : null) ?? initialName
+  )
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [draftAvailable, setDraftAvailable] = useState(false)
@@ -449,7 +462,17 @@ export default function ProjectSync({
 
   return (
     <ProjectSaveContext.Provider
-      value={{ isDirty, status, save: (replace) => saveRef.current(replace) }}
+      value={{
+        isDirty,
+        status,
+        save: (replace) => saveRef.current(replace),
+        projectName,
+        setProjectName: (name) => {
+          if (!userId) writeGuestProjectName(projectId, name)
+          setProjectName(name)
+        },
+        captureWorkspace,
+      }}
     >
       <div className="flex h-dvh min-h-0 flex-col">
         {offline && (

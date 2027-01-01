@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- Export the Board, K-Map, FSM, and PLD together as a versioned `.klyro.json` file, including unsaved edits. Import a file as a new project without signing in.
+- Added a contributor guide and structured GitHub issue and pull request templates.
+
+### Changed
+
+- Standardized ESLint and Prettier across the workspace, included core tests in TypeScript checks, and aligned local development with the Node.js 22 minimum.
+- Centralized Supabase environment validation and limited automatic Vercel deployments to `main`.
+
+### Fixed
+
+- Aligned Board input, clock, and output pins and controls, and made the wire preview thicker (#22).
+- Reduced wire congestion in dense circuits by reusing routing lanes and sharing trunks for wires from the same panel pin (#23).
+- Removing an IC from Properties or Canvas Delete mode removes only its attached wires (#24).
+- Undo and redo preserve ordinary wire edits and no longer restore orphaned wires after IC removal or a Board reset (#25).
+- Updated Next.js and transitive dependencies to patched versions.
+
+---
+
 ## [0.5.0] - 2026-12-06
 
 ### Added

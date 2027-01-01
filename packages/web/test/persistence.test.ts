@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { serializeBoardState } from '@/lib/boardStateSerializer'
 import {
   createProjectWithBoardState,
+  createProjectWithState,
   loadProjectState,
   saveProjectChanges,
 } from '@/lib/circuitService'
 import {
   findProjectDrafts,
+  readGuestProjectName,
   readProjectDraft,
   writeProjectDraft,
 } from '@/lib/projectState'
@@ -128,6 +130,36 @@ describe('project saves', () => {
     )
     expect(result.error).toBeNull()
     expect(readProjectDraft(result.projectId).board?.value).toEqual(edited)
+    expect(readGuestProjectName(result.projectId)).toBe('Example')
     expect(readProjectDraft(result.projectId, 'user')).toEqual({})
+  })
+
+  it('creates a signed-in import as a new row with the chosen editor module', async () => {
+    const insert = vi.fn().mockResolvedValue({ error: null })
+    mock.from.mockReturnValueOnce({ insert })
+    const state = {
+      ...edited,
+      kmap: {
+        version: '1.0' as const,
+        variables: 2 as const,
+        variableNames: ['A', 'B'],
+        cellValues: [0, 1, 0, 1] as (0 | 1)[],
+      },
+    }
+    const { projectId, error } = await createProjectWithState(
+      'user',
+      'Imported design',
+      state,
+      'k-map-visualiser'
+    )
+    expect(error).toBeNull()
+    expect(insert).toHaveBeenCalledWith({
+      user_id: 'user',
+      name: 'Imported design',
+      project_id: projectId,
+      module: 'k-map-visualiser',
+      board_state: state,
+      last_edited: expect.any(String),
+    })
   })
 })
